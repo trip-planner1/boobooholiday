@@ -374,20 +374,40 @@
       }
       .trip-banner {
         flex-wrap: wrap;
-        padding: 10px 12px;
-        gap: 8px;
+        padding: 9px 10px;
+        gap: 7px;
       }
-      .trip-title-input {
-        font-size: 1.23rem !important;
+      .trip-banner > div:first-child {
+        flex: 1 1 100% !important;
         min-width: 0 !important;
       }
+      .trip-banner > div:last-child {
+        width: 100%;
+        flex-wrap: nowrap !important;
+        justify-content: space-between;
+        gap: 6px !important;
+      }
+      .trip-title-input {
+        font-size: 1.15rem !important;
+        min-width: 0 !important;
+      }
+      .trip-dates-bar {
+        gap: 3px !important;
+        flex-shrink: 1;
+        min-width: 0;
+      }
       .trip-dates-bar input[type="date"] {
-        font-size: 0.9rem;
-        padding: 3px 6px;
+        font-size: 0.72rem;
+        padding: 2px 4px;
+        min-width: 0;
+      }
+      .trip-color-dots {
+        gap: 3px !important;
+        flex-shrink: 0;
       }
       .trip-color-dot {
-        width: 15px;
-        height: 15px;
+        width: 11px;
+        height: 11px;
       }
       .cal-month-title {
         font-size: 1.15rem;
@@ -422,25 +442,28 @@
       }
       .cal-cell {
         min-height: 76px;
-        padding: 3px 2px;
+        padding: 4px 3px;
         gap: 3px;
       }
       .cal-cell-top {
         font-size: 0.82rem;
         gap: 2px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cal-day-num {
+        white-space: nowrap;
       }
       .day-weather-badge,
       .day-emoji-pill {
         font-size: 0.85rem;
       }
       .trip-day-badge {
-        font-size: 0.68rem;
-        padding: 1px 4px;
-        white-space: nowrap;
+        display: none;
       }
       .pill {
-        font-size: 0.77rem;
+        font-size: 0.75rem;
         line-height: 1.25;
         padding: 2px 4px;
       }
@@ -1173,34 +1196,38 @@
         overflow-x: hidden;
       }
       .itin-table {
-        font-size: 0.85rem;
+        font-size: 0.75rem;
         table-layout: fixed;
         min-width: 0;
         width: 100%;
       }
       .itin-table th {
-        font-size: 0.77rem;
+        font-size: 0.72rem;
       }
       .itin-table th:nth-child(1), .itin-table td:nth-child(1) { width: 17% !important; white-space: normal; }
-      .itin-table th:nth-child(2), .itin-table td:nth-child(2) { width: 30% !important; }
-      .itin-table th:nth-child(3), .itin-table td:nth-child(3) { width: 30% !important; }
-      .itin-table th:nth-child(4), .itin-table td:nth-child(4) { width: 23% !important; }
+      .itin-table th:nth-child(2), .itin-table td:nth-child(2) { width: 33% !important; }
+      .itin-table th:nth-child(3), .itin-table td:nth-child(3) { width: 29% !important; }
+      .itin-table th:nth-child(4), .itin-table td:nth-child(4) { width: 21% !important; }
       .itin-table th, .itin-table td {
-        padding: 5px 4px;
+        padding: 5px 5px;
         word-break: normal;
         overflow-wrap: break-word;
         vertical-align: top;
       }
-      .itin-date-cell { padding-bottom: 18px !important; font-size: 0.85rem; }
-      .itin-date-sub { left: 4px; bottom: 4px; font-size: 0.7rem; }
+      .itin-date-cell { padding-bottom: 18px !important; font-size: 0.75rem; }
+      .itin-date-wk { font-size: 0.68rem; }
+      .itin-date-sub { left: 5px; bottom: 4px; font-size: 0.64rem; }
       .itin-pill {
         padding: 3px 6px;
-        font-size: 0.85rem;
+        font-size: 0.73rem;
         line-height: 1.3;
-        gap: 2px 4px;
+        gap: 2px 6px;
         flex-wrap: wrap;
         word-break: normal;
         overflow-wrap: break-word;
+      }
+      .itin-drive-badge {
+        font-size: 0.66rem;
       }
       .itin-drive-badge {
         font-size: 0.68rem;
@@ -1663,9 +1690,10 @@
         min-height: 30px !important;
       }
       #planFilterSeg button {
-        padding: 4px 10px !important;
-        font-size: 0.88rem !important;
-        min-height: 26px !important;
+        padding: 3px 6px !important;
+        font-size: 0.72rem !important;
+        min-height: 22px !important;
+        white-space: nowrap;
       }
       .map-day-pill {
         padding: 4px 10px !important;
@@ -2955,12 +2983,12 @@
 
           cell.innerHTML = `
             <div class="cal-cell-top">
-              <div style="display:flex;align-items:center;gap:2px;">
-                <span class="cal-day-num" style="${dayOfMonth === 1 ? "width:auto;padding:0 4px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>
-                <span class="weather-slot" data-weather-iso="${iso}"></span>
-              </div>
-              <div style="display:flex;align-items:center;gap:3px;">
+              <div style="display:flex;align-items:center;gap:2px;min-width:0;">
+                <span class="cal-day-num" style="white-space:nowrap;${dayOfMonth === 1 ? "width:auto;padding:0 2px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>
                 ${dayEmoji}
+              </div>
+              <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+                <span class="weather-slot" data-weather-iso="${iso}"></span>
                 ${dayNum !== null ? `<span class="trip-day-badge">Day ${dayNum}</span>` : ""}
               </div>
             </div>
