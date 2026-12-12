@@ -780,10 +780,11 @@
     }
     .itin-pill {
       display: flex;
+      flex-wrap: wrap;
       width: 100%;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 3px 8px;
       padding: 3px 8px;
       border-radius: 6px;
       border: 1px solid transparent;
@@ -792,7 +793,14 @@
       position: relative;
       transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, opacity 0.12s;
       max-width: 100%;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .itin-pill > span:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
     .itin-pill:hover {
       transform: translateY(-1px);
@@ -1021,15 +1029,44 @@
     .itin-date-sub { position: absolute; bottom: 7px; left: 10px; font-size: 0.62rem; color: #4b6ea8; font-weight: 600; }
     [data-theme="dark"] .itin-date-sub { color: #93b4e8; }
     @media (max-width: 780px) {
-      .itin-table { font-size: 0.72rem; table-layout: fixed; }
-      .itin-table th, .itin-table td { padding: 5px 5px; word-break: normal; overflow-wrap: break-word; }
-      .itin-pill { padding: 2px 5px; font-size: 0.72rem; word-break: normal; overflow-wrap: break-word; }
+      .itinerary-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .itin-table {
+        font-size: 0.73rem;
+        table-layout: fixed;
+        min-width: 480px;
+        width: 100%;
+      }
+      .itin-table th, .itin-table td {
+        padding: 6px 6px;
+        word-break: normal;
+        overflow-wrap: break-word;
+        vertical-align: top;
+      }
+      .itin-pill {
+        padding: 3px 6px;
+        font-size: 0.72rem;
+        gap: 3px 6px;
+        flex-wrap: wrap;
+        word-break: normal;
+        overflow-wrap: break-word;
+      }
+      .itin-drive-badge {
+        font-size: 0.68rem;
+        margin-left: 0;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .itin-date-cell { padding-bottom: 22px !important; }
       .itin-date-sub { bottom: 5px; left: 5px; }
-      .itin-table th:nth-child(1), .itin-table td:nth-child(1) { width: 88px; }
-      .itin-table th:nth-child(2), .itin-table td:nth-child(2) { width: 46%; min-width: 0; }
-      .itin-table th:nth-child(3), .itin-table td:nth-child(3) { width: 21%; min-width: 0; }
-      .itin-table th:nth-child(4), .itin-table td:nth-child(4) { width: 21%; min-width: 0; }
+      .itin-table th:nth-child(1), .itin-table td:nth-child(1) { width: 72px; }
+      .itin-table th:nth-child(2), .itin-table td:nth-child(2) { width: 35%; }
+      .itin-table th:nth-child(3), .itin-table td:nth-child(3) { width: 35%; }
+      .itin-table th:nth-child(4), .itin-table td:nth-child(4) { width: 30%; }
     }
 
     .hidden { display: none !important; }
