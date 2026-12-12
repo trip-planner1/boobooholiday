@@ -1833,6 +1833,36 @@
       .decor-btn-lbl { display: none; }
     }
 
+    /* Live Collaborator Selection & Item Locking */
+    .remote-sel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.62rem;
+      font-weight: 650;
+      padding: 0 5px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+    .item-locked {
+      opacity: 0.72;
+      cursor: not-allowed !important;
+      position: relative;
+    }
+    .item-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 650;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+
     @media print {
       .topbar .toolbar-actions, .trips-sidebar, .inspector, .btn { display: none !important; }
       .workspace { grid-template-columns: 1fr; }
@@ -2725,6 +2755,138 @@
         btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span>👤</span><span>${saved ? esc(saved) : "Set Your Name"}</span><span style="width:8px;height:8px;border-radius:999px;background:${col.dot};display:inline-block;flex-shrink:0;"></span></span>`;
       }
 
+      let activeEditLock = null;
+      let remotePresence = {};
+      let presenceSource = null;
+      let presencePushTimer = null;
+
+      function setEditLock(lockObj) {
+        activeEditLock = lockObj;
+        pushPresence(true);
+      }
+
+      function getRemoteLock(tripId, iso, type, idx = 0) {
+        const now = Date.now();
+        for (const cid of Object.keys(remotePresence)) {
+          if (cid === clientId) continue;
+          const p = remotePresence[cid];
+          if (!p || !p.editing || (now - (p.ts || 0)) > 20000) continue;
+          if (p.editing.tripId === tripId && p.editing.iso === iso && p.editing.type === type && (type === "hotel" || p.editing.idx === idx)) {
+            return { name: p.name || "Collaborator", color: getUserColor(p.name || "Collaborator") };
+          }
+        }
+        return null;
+      }
+
+      function getRemoteSelectedForDay(tripId, iso) {
+        const now = Date.now();
+        const matches = [];
+        for (const cid of Object.keys(remotePresence)) {
+          if (cid === clientId) continue;
+          const p = remotePresence[cid];
+          if (!p || !p.selected || (now - (p.ts || 0)) > 60000) continue;
+          if (p.selected.tripId === tripId && p.selected.iso === iso) {
+            matches.push({ name: p.name || "Collaborator", color: getUserColor(p.name || "Collaborator") });
+          }
+        }
+        return matches;
+      }
+
+      function pushPresence(immediate = false) {
+        if (!syncConfig.dbUrl || !syncConfig.roomId) return;
+        const send = () => {
+          const t = (typeof activeTrip === "function") ? activeTrip() : null;
+          const selPayload = selectedISO && t ? {
+            tripId: t.id,
+            iso: selectedISO,
+            type: selectedPill ? selectedPill.type : "dayCell",
+            idx: selectedPill ? selectedPill.idx : 0
+          } : null;
+          const url = `${syncConfig.dbUrl.replace(/\/+$/, "")}/trips/${encodeURIComponent(syncConfig.roomId)}/_presence/${encodeURIComponent(clientId)}.json`;
+          const payload = {
+            clientId,
+            name: getUserName(),
+            color: getUserColor(getUserName()).dot,
+            selected: selPayload,
+            editing: activeEditLock,
+            ts: Date.now()
+          };
+          fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        };
+        if (immediate) {
+          clearTimeout(presencePushTimer);
+          send();
+          return;
+        }
+        if (presencePushTimer) return;
+        presencePushTimer = setTimeout(() => {
+          presencePushTimer = null;
+          send();
+        }, 180);
+      }
+
+      function isAnyInspectorFormOpen() {
+        return !!(
+          document.querySelector(".activity-edit-box") ||
+          !$("dayActForm")?.classList.contains("hidden") ||
+          !$("nightActForm")?.classList.contains("hidden") ||
+          !$("hotelForm")?.classList.contains("hidden")
+        );
+      }
+
+      function handlePresencePath(path, data, isPatch = false) {
+        if (path === "/_presence") {
+          remotePresence = (data && typeof data === "object") ? data : {};
+        } else if (path.startsWith("/_presence/")) {
+          const cid = path.slice("/_presence/".length).split("/")[0];
+          if (cid) {
+            if (data === null) delete remotePresence[cid];
+            else if (typeof data === "object") {
+              remotePresence[cid] = isPatch && remotePresence[cid]
+                ? { ...remotePresence[cid], ...data }
+                : data;
+            }
+          }
+        }
+        if (!isAnyInspectorFormOpen()) {
+          renderCalendar();
+          if (activeView === "itinerary") renderItinerary();
+          renderInspector();
+        }
+      }
+
+      async function pollPresenceOnce() {
+        if (!syncConfig.dbUrl || !syncConfig.roomId) return;
+        try {
+          const url = `${syncConfig.dbUrl.replace(/\/+$/, "")}/trips/${encodeURIComponent(syncConfig.roomId)}/_presence.json`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          remotePresence = (data && typeof data === "object") ? data : {};
+          if (!isAnyInspectorFormOpen()) {
+            renderCalendar();
+            if (activeView === "itinerary") renderItinerary();
+            renderInspector();
+          }
+        } catch (e) {}
+      }
+
+      setInterval(() => {
+        if (syncConfig.dbUrl && syncConfig.roomId) {
+          pushPresence(true);
+          pollPresenceOnce();
+        }
+      }, 5000);
+      window.addEventListener("pagehide", () => {
+        if (!syncConfig.dbUrl || !syncConfig.roomId) return;
+        const url = `${syncConfig.dbUrl.replace(/\/+$/, "")}/trips/${encodeURIComponent(syncConfig.roomId)}/_presence/${encodeURIComponent(clientId)}.json`;
+        try { fetch(url, { method: "DELETE", keepalive: true }); } catch (e) {}
+      });
+
       function pushToRemote() {
         if (!syncConfig.dbUrl || !syncConfig.roomId) return;
         clearTimeout(pushTimer);
@@ -2739,7 +2901,7 @@
               _updatedAt: Date.now()
             };
             const res = await fetch(url, {
-              method: "PUT",
+              method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payload)
             });
@@ -3269,6 +3431,14 @@
 
           const dayEmoji = data && data.emoji ? `<span class="day-emoji-pill" draggable="true" data-iso="${iso}" data-type="emoji" data-idx="0" title="Click to select, drag to move, or right-click">${formatEmojiHtml(data.emoji)}</span>` : "";
 
+          const remoteSels = getRemoteSelectedForDay(t.id, iso);
+          const remoteSelHtml = remoteSels.length
+            ? `<div style="display:flex;flex-wrap:wrap;gap:2px;margin-top:2px;">${remoteSels.map((rs) => `<span class="remote-sel-badge" style="background:${rs.color.dot};" title="${esc(rs.name)} selected this day">${esc(rs.name)}</span>`).join("")}</div>`
+            : "";
+          if (remoteSels.length && iso !== selectedISO) {
+            cell.style.boxShadow = `inset 0 0 0 2px ${remoteSels[0].color.dot}`;
+          }
+
           cell.innerHTML = `
             <div class="cal-cell-top">
               <div style="display:flex;align-items:center;gap:2px;min-width:0;">
@@ -3281,6 +3451,7 @@
               </div>
             </div>
             <div class="cell-pills">${pillsHTML}</div>
+            ${remoteSelHtml}
           `;
 
           cell.addEventListener("mouseenter", () => { hoveredIso = iso; });
@@ -4068,8 +4239,27 @@
                 if (p.type !== type) showToast(`Moved to ${type === "night" ? "Night" : "Day"}`);
               } catch (err) {}
             });
+            // Check if another collaborator is currently editing this item
+            const lockInfo = getRemoteLock(t.id, selectedISO, type, idx);
+            if (lockInfo) {
+              row.classList.add("item-locked");
+              row.style.borderColor = lockInfo.color.dot;
+              row.style.background = lockInfo.color.bg;
+              row.draggable = false;
+              const nameEl = row.querySelector(".activity-name");
+              if (nameEl) {
+                nameEl.insertAdjacentHTML("beforeend", `<span class="item-lock-badge" style="background:${lockInfo.color.bg};color:${lockInfo.color.text};border:1px solid ${lockInfo.color.border};">🔒 ${esc(lockInfo.name)}</span>`);
+              }
+            }
+
             // Click anywhere on activity card to open entire edit window
             row.querySelector(".activity-main").addEventListener("click", () => {
+              const curLock = getRemoteLock(t.id, selectedISO, type, idx);
+              if (curLock) {
+                showToast(`${curLock.name} is currently editing this item`);
+                return;
+              }
+              setEditLock({ tripId: t.id, iso: selectedISO, type, idx });
               row.draggable = false;
               const editBox = document.createElement("form");
               editBox.className = "inline-form activity-edit-box";
@@ -4141,6 +4331,7 @@
                 resolveLocAsync();
               };
               const commitAndClose = () => {
+                setEditLock(null);
                 if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
                 const newTitle = titleInp.value.trim();
                 if (!newTitle) {
@@ -4186,6 +4377,7 @@
                   commitAndClose();
                 } else if (ev.key === "Escape") {
                   ev.preventDefault();
+                  setEditLock(null);
                   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
                   closeSuggestMenu();
                   renderAll();
@@ -4193,6 +4385,11 @@
               });
             });
             row.querySelector(".del").addEventListener("click", () => {
+              const curLock = getRemoteLock(t.id, selectedISO, type, idx);
+              if (curLock) {
+                showToast(`${curLock.name} is currently editing this item`);
+                return;
+              }
               const d = getDayData(selectedISO);
               d[type].splice(idx, 1);
               cleanupDayIfEmpty(selectedISO);
@@ -4230,8 +4427,26 @@
             <button class="icon-btn del" title="Remove hotel" aria-label="Remove hotel">&times;</button>
           `;
 
+          // Check if another collaborator is currently editing this hotel
+          const hLockInfo = getRemoteLock(t.id, selectedISO, "hotel", 0);
+          if (hLockInfo) {
+            hRow.classList.add("item-locked");
+            hRow.style.borderColor = hLockInfo.color.dot;
+            hRow.style.background = hLockInfo.color.bg;
+            const hNameEl = hRow.querySelector(".activity-name");
+            if (hNameEl) {
+              hNameEl.insertAdjacentHTML("beforeend", `<span class="item-lock-badge" style="background:${hLockInfo.color.bg};color:${hLockInfo.color.text};border:1px solid ${hLockInfo.color.border};">🔒 ${esc(hLockInfo.name)}</span>`);
+            }
+          }
+
           // Click anywhere on hotel card to open entire edit window
           hRow.querySelector(".activity-main").addEventListener("click", () => {
+            const curHLock = getRemoteLock(t.id, selectedISO, "hotel", 0);
+            if (curHLock) {
+              showToast(`${curHLock.name} is currently editing this hotel`);
+              return;
+            }
+            setEditLock({ tripId: t.id, iso: selectedISO, type: "hotel", idx: 0 });
             const hEditBox = document.createElement("form");
             hEditBox.className = "inline-form activity-edit-box";
             hEditBox.autocomplete = "off";
@@ -4302,6 +4517,7 @@
               resolveHLocAsync();
             };
             const commitAndCloseH = () => {
+              setEditLock(null);
               if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
               const newName = hNameInp.value.trim();
               const newCheckIn = hCheckInInp.value.trim();
@@ -4361,6 +4577,7 @@
                 commitAndCloseH();
               } else if (ev.key === "Escape") {
                 ev.preventDefault();
+                setEditLock(null);
                 if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
                 closeSuggestMenu();
                 renderAll();
@@ -4368,6 +4585,11 @@
             });
           });
           hRow.querySelector(".del").addEventListener("click", () => {
+            const curHLock = getRemoteLock(t.id, selectedISO, "hotel", 0);
+            if (curHLock) {
+              showToast(`${curHLock.name} is currently editing this hotel`);
+              return;
+            }
             const d = activeTrip().days[selectedISO];
             if (d) {
               d.hotel = null;
@@ -4409,6 +4631,7 @@
         renderInspector();
         renderWeatherBadges();
         triggerWeatherFetch();
+        if (typeof pushPresence === "function") pushPresence(false);
       }
 
       // Event Listeners
@@ -6427,6 +6650,8 @@
 
       function disconnectLiveSync(silent = false) {
         if (syncSource) { syncSource.close(); syncSource = null; }
+        if (presenceSource) { presenceSource.close(); presenceSource = null; }
+        remotePresence = {};
         syncConfig = { dbUrl: "", roomId: "" };
         localStorage.removeItem(SYNC_KEY);
         setSyncStatus("", "Live Sync");
@@ -6450,19 +6675,41 @@
         const sseUrl = `${cleanUrl}/trips/${encodeURIComponent(cleanRoom)}.json`;
         try {
           syncSource = new EventSource(sseUrl);
-          syncSource.addEventListener("open", () => setSyncStatus("live", "Live"));
-          syncSource.addEventListener("put", (e) => {
+          const handleSyncEvent = (e) => {
             try {
               const msg = JSON.parse(e.data);
               setSyncStatus("live", "Live");
-              if (msg && msg.path === "/") {
-                if (msg.data) applyRemoteSnapshot(msg.data);
-                else if (pushInitial) pushToRemote();
+              if (!msg) return;
+              if (msg.path === "/") {
+                if (msg.data) {
+                  if (msg.data._presence && typeof msg.data._presence === "object") {
+                    remotePresence = msg.data._presence;
+                    if (!isAnyInspectorFormOpen()) {
+                      renderCalendar();
+                      if (activeView === "itinerary") renderItinerary();
+                      renderInspector();
+                    }
+                  }
+                  if (Array.isArray(msg.data.trips)) {
+                    applyRemoteSnapshot(msg.data);
+                  }
+                } else if (pushInitial) {
+                  pushToRemote();
+                }
+              } else if (msg.path && msg.path.startsWith("/_presence")) {
+                handlePresencePath(msg.path, msg.data, e.type === "patch");
               }
             } catch (err) {
               console.warn("SSE parse error:", err);
             }
+          };
+          syncSource.addEventListener("open", () => {
+            setSyncStatus("live", "Live");
+            pushPresence(true);
+            pollPresenceOnce();
           });
+          syncSource.addEventListener("put", handleSyncEvent);
+          syncSource.addEventListener("patch", handleSyncEvent);
           syncSource.addEventListener("error", () => setSyncStatus("err", "Sync Error"));
         } catch (err) {
           setSyncStatus("err", "Sync Error");
@@ -6686,17 +6933,38 @@
       initColumnResizers();
 
       let hadEditBoxOpenOnMouseDown = false;
+      const checkAnyOpenForm = (target) => {
+        if (document.querySelector(".activity-edit-box") && !target.closest(".activity-edit-box, .loc-suggest-menu")) return true;
+        if (!$("dayActForm")?.classList.contains("hidden") && !target.closest("#dayActForm, #showDayActFormBtn, .loc-suggest-menu")) return true;
+        if (!$("nightActForm")?.classList.contains("hidden") && !target.closest("#nightActForm, #showNightActFormBtn, .loc-suggest-menu")) return true;
+        if (!$("hotelForm")?.classList.contains("hidden") && !target.closest("#hotelForm, #showHotelFormBtn, .loc-suggest-menu")) return true;
+        return false;
+      };
       document.addEventListener("mousedown", (e) => {
-        hadEditBoxOpenOnMouseDown = !!(
-          document.querySelector(".activity-edit-box") &&
-          !e.target.closest(".activity-edit-box, .loc-suggest-menu")
-        );
+        hadEditBoxOpenOnMouseDown = checkAnyOpenForm(e.target);
       });
+      document.addEventListener("touchstart", (e) => {
+        if (e.target) hadEditBoxOpenOnMouseDown = checkAnyOpenForm(e.target);
+      }, { passive: true });
 
       document.addEventListener("click", (e) => {
-        const wasEditingActivity = hadEditBoxOpenOnMouseDown;
+        const wasEditingActivity = hadEditBoxOpenOnMouseDown || checkAnyOpenForm(e.target);
         hadEditBoxOpenOnMouseDown = false;
         if (!e.target || !e.target.isConnected) return;
+
+        // Immediately commit or collapse any open Add Day/Night/Hotel form when clicking outside it
+        if (!$("dayActForm")?.classList.contains("hidden") && !e.target.closest("#dayActForm, #showDayActFormBtn, .loc-suggest-menu")) {
+          if ($("dayActTitle").value.trim()) submitDayAct();
+          else { $("dayActForm").classList.add("hidden"); $("showDayActFormBtn").classList.remove("hidden"); }
+        }
+        if (!$("nightActForm")?.classList.contains("hidden") && !e.target.closest("#nightActForm, #showNightActFormBtn, .loc-suggest-menu")) {
+          if ($("nightActTitle").value.trim()) submitNightAct();
+          else { $("nightActForm").classList.add("hidden"); $("showNightActFormBtn").classList.remove("hidden"); }
+        }
+        if (!$("hotelForm")?.classList.contains("hidden") && !e.target.closest("#hotelForm, #showHotelFormBtn, .loc-suggest-menu")) {
+          if (buildHotelObj()) submitHotel();
+          else { $("hotelForm").classList.add("hidden"); const d = selectedISO ? activeTrip().days[selectedISO] : null; if (!d || !d.hotel || !d.hotel.name) $("showHotelFormBtn").classList.remove("hidden"); }
+        }
         if (e.target.closest(".topbar .segmented")) arrowFocusTarget = "views";
         else if (e.target.closest("#planFilterSeg")) arrowFocusTarget = "plans";
         else if (e.target.closest(".map-day-pill, .cal-cell, .itin-table tbody tr")) arrowFocusTarget = "days";
