@@ -68,6 +68,11 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
@@ -318,27 +323,57 @@
         max-width: 100%;
         padding: 8px 10px;
         gap: 8px;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         justify-content: space-between;
         box-sizing: border-box;
       }
+      .topbar .trips-menu-wrap { order: 1; }
+      .topbar .toolbar-actions {
+        order: 2;
+        margin-left: auto;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        flex-shrink: 0;
+      }
       .topbar .segmented {
+        order: 3;
+        width: 100%;
         max-width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        flex-shrink: 1;
+        display: flex;
+        overflow: visible;
+      }
+      .topbar .segmented button {
+        flex: 1;
+        padding: 7px 6px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        text-align: center;
       }
       .workspace,
       .workspace.sidebar-hidden,
       .workspace.inspector-hidden,
       .workspace.sidebar-hidden.inspector-hidden {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         min-width: 0;
         width: 100%;
         max-width: 100%;
         padding: 10px 10px 24px;
         gap: 12px;
         box-sizing: border-box;
+      }
+      .workspace > div {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .trip-banner {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .trip-title-input {
+        font-size: 1.08rem !important;
+        min-width: 0 !important;
       }
       .workspace.sidebar-hidden .trips-sidebar {
         display: none !important;
@@ -742,8 +777,9 @@
     .cell-pills { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
     .pill {
-      font-size: 0.7rem;
+      font-size: 0.78rem;
       font-weight: 550;
+      line-height: 1.35;
       padding: 3px 6px;
       border-radius: 5px;
       border: 1px solid transparent;
@@ -837,7 +873,9 @@
       padding: 3px 8px;
       border-radius: 6px;
       border: 1px solid transparent;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
+      font-weight: 550;
+      line-height: 1.35;
       cursor: grab;
       position: relative;
       transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, opacity 0.12s;
@@ -1289,17 +1327,18 @@
       display: flex;
     }
     @media (max-width: 900px) {
-      .map-layout { grid-template-columns: 1fr; min-height: 0; }
+      #mapView, .map-toolbar, .map-layout, .map-stops-pane, .map-canvas-wrap { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+      .map-toolbar { flex-wrap: wrap; padding: 10px; gap: 8px; }
+      .map-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
       .map-stops-pane { max-height: 240px; border-right: none !important; border-bottom: 1px solid var(--border); }
       .map-layout.stops-hidden .map-stops-pane { display: flex !important; }
       .map-canvas-wrap, #leafletMap { min-height: 340px; height: 340px; }
       .map-stops-edge-handle, .map-stops-reopen-tab { display: none !important; }
     }
     @media (max-width: 600px) {
-      .topbar .segmented { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .map-day-pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .map-day-pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
       .map-day-pill { flex-shrink: 0; }
-      #mapHomeInput { width: 130px !important; }
+      #mapHomeInput { flex: 1; min-width: 120px; width: auto !important; }
     }
     .map-stops-pane {
       border-right: 1px solid var(--border);
@@ -1551,8 +1590,9 @@
         min-height: 36px !important;
       }
       .topbar .segmented button {
-        padding: 7px 13px !important;
-        font-size: 0.88rem !important;
+        flex: 1 !important;
+        padding: 7px 6px !important;
+        font-size: 0.82rem !important;
         min-height: 36px !important;
       }
       .toolbar-actions .btn {
