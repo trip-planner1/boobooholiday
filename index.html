@@ -313,21 +313,32 @@
 
     @media (max-width: 900px) {
       .topbar {
-        min-width: 720px;
+        min-width: 0;
         width: 100%;
-        padding: 10px 14px;
-        gap: 10px;
+        max-width: 100%;
+        padding: 8px 10px;
+        gap: 8px;
         flex-wrap: nowrap;
         justify-content: space-between;
+        box-sizing: border-box;
+      }
+      .topbar .segmented {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-shrink: 1;
       }
       .workspace,
       .workspace.sidebar-hidden,
       .workspace.inspector-hidden,
       .workspace.sidebar-hidden.inspector-hidden {
         grid-template-columns: 1fr;
-        min-width: 720px;
-        padding: 12px 14px 28px;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 10px 24px;
         gap: 12px;
+        box-sizing: border-box;
       }
       .workspace.sidebar-hidden .trips-sidebar {
         display: none !important;
@@ -644,7 +655,12 @@
 
     .cal-cell.in-trip { background: var(--trip-accent-soft); }
     .cal-cell:hover { background: var(--surface-2); }
-    .cal-cell.selected { outline: 2px solid var(--trip-accent); outline-offset: -2px; z-index: 2; }
+    .cal-cell.selected {
+      outline: 2px solid var(--trip-accent);
+      outline-offset: -2px;
+      background: rgba(37, 99, 235, 0.06);
+      z-index: 2;
+    }
 
     .cal-month-divider {
       grid-column: 1 / -1;
@@ -703,35 +719,23 @@
     }
 
     .day-weather-badge {
-      font-size: 0.58rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border-soft);
-      padding: 0 4px;
-      line-height: 1.45;
-      border-radius: 999px;
-      white-space: nowrap;
+      font-size: 0.76rem;
+      line-height: 1;
+      padding: 0 2px;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
       flex-shrink: 0;
       cursor: default;
     }
 
     .itin-weather-badge {
-      font-size: 0.62rem;
-      font-weight: 550;
-      color: var(--text-muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border-soft);
-      padding: 1px 5px;
-      border-radius: 999px;
+      font-size: 0.82rem;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      margin-top: 3px;
-      white-space: nowrap;
+      justify-content: center;
+      margin-top: 2px;
       cursor: default;
     }
 
@@ -1317,6 +1321,10 @@
       cursor: pointer;
     }
     .map-stop-item:hover { border-color: var(--trip-accent); }
+    .map-stop-item.map-stop-selected {
+      border-color: var(--trip-accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
     .map-stop-top {
       display: flex;
       align-items: center;
@@ -1539,27 +1547,28 @@
     @media (orientation: portrait) and (max-width: 600px) {
       .trips-switcher-btn {
         padding: 6px 12px 6px 8px !important;
-        font-size: 0.95rem !important;
-        min-height: 34px !important;
+        font-size: 0.96rem !important;
+        min-height: 36px !important;
       }
       .topbar .segmented button {
-        padding: 6px 12px !important;
-        font-size: 0.85rem !important;
-        min-height: 32px !important;
+        padding: 7px 13px !important;
+        font-size: 0.88rem !important;
+        min-height: 36px !important;
       }
       .toolbar-actions .btn {
-        padding: 6px 12px !important;
-        font-size: 0.82rem !important;
-        min-height: 32px !important;
+        padding: 7px 12px !important;
+        font-size: 0.86rem !important;
+        min-height: 36px !important;
       }
       #planFilterSeg button {
-        padding: 5px 12px !important;
-        font-size: 0.80rem !important;
+        padding: 6px 13px !important;
+        font-size: 0.84rem !important;
+        min-height: 32px !important;
       }
       .map-day-pill {
-        padding: 6px 12px !important;
-        font-size: 0.82rem !important;
-        min-height: 30px !important;
+        padding: 7px 14px !important;
+        font-size: 0.84rem !important;
+        min-height: 32px !important;
       }
     }
 
@@ -1775,16 +1784,12 @@
           <div id="dayActList" class="activity-list"></div>
           <button type="button" id="showDayActFormBtn" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:4px;">+ Add Day Activity</button>
           <form id="dayActForm" class="inline-form hidden" autocomplete="off" style="margin-top:6px;">
-            <input id="dayActTitle" class="input" type="text" autocomplete="off" placeholder="e.g., Museum visit, Hiking, City tour" required />
+            <input id="dayActTitle" class="input" type="text" autocomplete="off" placeholder="e.g., Museum visit, Hiking, City tour" />
             <div class="form-row">
               <input id="dayActTime" class="input" type="time" aria-label="Day activity time" />
               <input id="dayActLoc" class="input" type="text" autocomplete="off" placeholder="Location" />
             </div>
             <input id="dayActNote" class="input" type="text" autocomplete="off" placeholder="Note" />
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Save Day Activity</button>
-              <button type="button" id="cancelDayActBtn" class="btn btn-sm">Cancel</button>
-            </div>
           </form>
         </div>
 
@@ -1795,16 +1800,12 @@
           <div id="nightActList" class="activity-list"></div>
           <button type="button" id="showNightActFormBtn" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:4px;">+ Add Night Activity</button>
           <form id="nightActForm" class="inline-form hidden" autocomplete="off" style="margin-top:6px;">
-            <input id="nightActTitle" class="input" type="text" autocomplete="off" placeholder="e.g., Rooftop dinner, Jazz club, Night market" required />
+            <input id="nightActTitle" class="input" type="text" autocomplete="off" placeholder="e.g., Rooftop dinner, Jazz club, Night market" />
             <div class="form-row">
               <input id="nightActTime" class="input" type="time" aria-label="Night activity time" />
               <input id="nightActLoc" class="input" type="text" autocomplete="off" placeholder="Location" />
             </div>
             <input id="nightActNote" class="input" type="text" autocomplete="off" placeholder="Note" />
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Save Night Activity</button>
-              <button type="button" id="cancelNightActBtn" class="btn btn-sm">Cancel</button>
-            </div>
           </form>
         </div>
 
@@ -1821,10 +1822,6 @@
               <input id="hotelLoc" class="input" type="text" autocomplete="off" placeholder="Location" />
             </div>
             <input id="hotelNotes" class="input" type="text" autocomplete="off" placeholder="Note" />
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Save Hotel</button>
-              <button type="button" id="cancelHotelBtn" class="btn btn-sm">Cancel</button>
-            </div>
           </form>
         </div>
       </div>
@@ -2856,11 +2853,12 @@
 
           cell.innerHTML = `
             <div class="cal-cell-top">
-              <div style="display:flex;align-items:center;gap:0;">
-                <span class="cal-day-num" style="${dayOfMonth === 1 ? "width:auto;padding:0 4px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>${dayEmoji}
+              <div style="display:flex;align-items:center;gap:2px;">
+                <span class="cal-day-num" style="${dayOfMonth === 1 ? "width:auto;padding:0 4px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>
+                <span class="weather-slot" data-weather-iso="${iso}"></span>
               </div>
               <div style="display:flex;align-items:center;gap:3px;">
-                <span class="weather-slot" data-weather-iso="${iso}"></span>
+                ${dayEmoji}
                 ${dayNum !== null ? `<span class="trip-day-badge">Day ${dayNum}</span>` : ""}
               </div>
             </div>
@@ -3159,6 +3157,7 @@
         }
 
         calMonthsContainerEl.appendChild(grid);
+        renderWeatherBadges();
       }
 
       function renderItinerary() {
@@ -3571,6 +3570,7 @@
           });
           itineraryListEl.appendChild(tr);
         });
+        renderWeatherBadges();
       }
 
       function renderInspector() {
@@ -3589,8 +3589,9 @@
         selDateTitleEl.textContent = formatReadableDate(selectedISO);
         const dayNum = tripDayNumber(selectedISO);
         const wInfo = weatherData[selectedISO];
-        const wTxt = wInfo ? ` · ${wInfo.icon} ${wInfo.maxF}° / ${wInfo.minF}° (${wInfo.text})` : "";
+        const wTxt = wInfo ? ` · ${wInfo.icon}` : "";
         selDateSubEl.textContent = (dayNum !== null ? `Trip Day ${dayNum}` : "Not in trip date range") + wTxt;
+        if (wInfo) selDateSubEl.title = `${wInfo.text} · High ${wInfo.maxF}°F / Low ${wInfo.minF}°F`;
 
         const data = t.days[selectedISO] || { day: [], night: [], hotel: null };
 
@@ -3649,138 +3650,113 @@
                 if (p.type !== type) showToast(`Moved to ${type === "night" ? "Night" : "Day"}`);
               } catch (err) {}
             });
-            row.querySelector(".activity-name").addEventListener("click", () => {
-              const nameEl = row.querySelector(".activity-name");
-              if (!nameEl) return;
+            // Click anywhere on activity card to open entire edit window
+            row.querySelector(".activity-main").addEventListener("click", () => {
               row.draggable = false;
-              const inp = document.createElement("input");
-              inp.type = "text";
-              inp.className = "input";
-              inp.style.padding = "3px 6px";
-              inp.style.fontSize = "0.84rem";
-              inp.autocomplete = "off";
-              inp.value = item.title;
-              nameEl.replaceWith(inp);
-              inp.focus();
+              const editBox = document.createElement("form");
+              editBox.className = "inline-form activity-edit-box";
+              editBox.autocomplete = "off";
+              editBox.style.cssText = "padding:9px;background:var(--surface);border:1.5px solid var(--trip-accent);border-radius:var(--radius-sm);margin:2px 0;";
+              editBox.innerHTML = `
+                <input class="input edit-title" type="text" autocomplete="off" placeholder="Activity title" value="${esc(item.title)}" required style="font-weight:600;" />
+                <div class="form-row">
+                  <input class="input edit-time" type="time" value="${item.time || ""}" aria-label="Activity time" />
+                  <input class="input edit-loc" type="text" autocomplete="off" placeholder="Location" value="${esc(item.loc || "")}" />
+                </div>
+                <input class="input edit-note" type="text" autocomplete="off" placeholder="Note" value="${esc(item.note || "")}" />
+              `;
 
-              let done = false;
-              const commit = () => {
-                if (done) return;
-                done = true;
-                const val = inp.value.trim();
-                if (val && val !== item.title) {
-                  item.title = val;
-                  saveState();
-                  renderAll();
-                } else {
-                  renderInspector();
-                }
-              };
-              inp.addEventListener("keydown", (ev) => {
-                ev.stopPropagation();
-                if (ev.key === "Enter") { ev.preventDefault(); commit(); }
-                if (ev.key === "Escape") { done = true; renderInspector(); }
+              const titleInp = editBox.querySelector(".edit-title");
+              const timeInp = editBox.querySelector(".edit-time");
+              const locInp = editBox.querySelector(".edit-loc");
+              const noteInp = editBox.querySelector(".edit-note");
+
+              let pendingLocCoords = null;
+              attachLocationAutocomplete(locInp, (picked) => {
+                pendingLocCoords = (picked && typeof picked.lat === "number" && typeof picked.lng === "number")
+                  ? { lat: picked.lat, lng: picked.lng }
+                  : null;
+                autoSave();
               });
-              inp.addEventListener("blur", commit);
-            });
-            row.querySelector(".act-time-edit").addEventListener("click", () => {
-              const tEl = row.querySelector(".act-time-edit");
-              if (!tEl) return;
-              const tInp = document.createElement("input");
-              tInp.type = "time";
-              tInp.className = "input";
-              tInp.style.padding = "2px 6px";
-              tInp.style.fontSize = "0.78rem";
-              tInp.style.width = "120px";
-              tInp.value = item.time || "";
-              tEl.replaceWith(tInp);
-              tInp.focus();
 
-              let done = false;
-              const commitTime = () => {
-                if (done) return;
-                done = true;
-                item.time = tInp.value;
-                saveState();
-                renderAll();
+              row.replaceWith(editBox);
+              titleInp.focus();
+              titleInp.select();
+
+              let saveTimer = null;
+              const refreshViewsKeepInspector = () => {
+                renderTripsSidebar();
+                renderStats();
+                renderCalendar();
+                if (activeView === "itinerary") renderItinerary();
+                if (activeView === "map") renderMapView();
               };
-              tInp.addEventListener("keydown", (ev) => {
-                ev.stopPropagation();
-                if (ev.key === "Enter") { ev.preventDefault(); commitTime(); }
-                if (ev.key === "Escape") { done = true; renderInspector(); }
-              });
-              tInp.addEventListener("blur", commitTime);
-            });
-            row.querySelector(".act-loc-edit").addEventListener("click", () => {
-              const lEl = row.querySelector(".act-loc-edit");
-              if (!lEl) return;
-              const lInp = document.createElement("input");
-              lInp.type = "text";
-              lInp.className = "input";
-              lInp.style.padding = "2px 6px";
-              lInp.style.fontSize = "0.78rem";
-              lInp.autocomplete = "off";
-              lInp.placeholder = "Location";
-              lInp.value = item.loc || "";
-              lEl.replaceWith(lInp);
-              lInp.focus();
-
-              let done = false;
-              const commitLoc = async (picked) => {
-                if (done) return;
-                done = true;
-                item.loc = picked ? picked.label : lInp.value.trim();
-                if (picked && typeof picked.lat === "number" && typeof picked.lng === "number") {
-                  item.lat = picked.lat;
-                  item.lng = picked.lng;
+              const saveSyncOnly = () => {
+                const newTitle = titleInp.value.trim();
+                if (!newTitle) return false;
+                item.title = newTitle;
+                item.time = timeInp.value;
+                item.loc = locInp.value.trim();
+                item.note = noteInp.value.trim();
+                if (pendingLocCoords && item.loc) {
+                  item.lat = pendingLocCoords.lat;
+                  item.lng = pendingLocCoords.lng;
                 } else if (!item.loc) {
                   delete item.lat;
                   delete item.lng;
-                } else {
-                  const pt = await lookupPlaceCoords(item.loc);
-                  if (pt) { item.lat = pt.lat; item.lng = pt.lng; }
-                  else { delete item.lat; delete item.lng; }
                 }
+                saveState();
+                return true;
+              };
+              const resolveLocAsync = async () => {
+                const newLoc = locInp.value.trim();
+                if (!newLoc || (pendingLocCoords && item.lat === pendingLocCoords.lat && item.lng === pendingLocCoords.lng)) return;
+                const pt = await lookupPlaceCoords(newLoc);
+                if (pt) { item.lat = pt.lat; item.lng = pt.lng; }
+                else { delete item.lat; delete item.lng; }
+                saveState();
+                if (activeView === "map") renderMapView();
+              };
+              const autoSave = () => {
+                if (!saveSyncOnly()) return;
+                refreshViewsKeepInspector();
+                resolveLocAsync();
+              };
+              const commitAndClose = () => {
+                if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+                saveSyncOnly();
                 closeSuggestMenu();
-                saveState();
                 renderAll();
+                resolveLocAsync();
               };
-              attachLocationAutocomplete(lInp, (picked) => commitLoc(picked));
-              lInp.addEventListener("keydown", (ev) => {
-                ev.stopPropagation();
-                if (ev.key === "Enter") { ev.preventDefault(); commitLoc(); }
-                if (ev.key === "Escape") { done = true; closeSuggestMenu(); renderInspector(); }
-              });
-              lInp.addEventListener("blur", () => commitLoc());
-            });
-            row.querySelector(".act-note-edit").addEventListener("click", () => {
-              const nEl = row.querySelector(".act-note-edit");
-              if (!nEl) return;
-              const nInp = document.createElement("input");
-              nInp.type = "text";
-              nInp.className = "input";
-              nInp.style.padding = "2px 6px";
-              nInp.style.fontSize = "0.78rem";
-              nInp.autocomplete = "off";
-              nInp.placeholder = "Note";
-              nInp.value = item.note || "";
-              nEl.replaceWith(nInp);
-              nInp.focus();
 
-              let done = false;
-              const commitNote = () => {
-                if (done) return;
-                done = true;
-                item.note = nInp.value.trim();
-                saveState();
-                renderAll();
-              };
-              nInp.addEventListener("keydown", (ev) => {
-                ev.stopPropagation();
-                if (ev.key === "Enter") { ev.preventDefault(); commitNote(); }
-                if (ev.key === "Escape") { done = true; renderInspector(); }
+              [titleInp, timeInp, locInp, noteInp].forEach((inp) => {
+                inp.addEventListener("input", () => {
+                  if (saveTimer) clearTimeout(saveTimer);
+                  saveTimer = setTimeout(autoSave, 250);
+                });
+                inp.addEventListener("change", autoSave);
               });
-              nInp.addEventListener("blur", commitNote);
+
+              editBox.addEventListener("focusout", () => {
+                setTimeout(() => {
+                  if (!editBox.isConnected) return;
+                  if (editBox.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
+                  commitAndClose();
+                }, 100);
+              });
+
+              editBox.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") {
+                  ev.preventDefault();
+                  commitAndClose();
+                } else if (ev.key === "Escape") {
+                  ev.preventDefault();
+                  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+                  closeSuggestMenu();
+                  renderAll();
+                }
+              });
             });
             row.querySelector(".del").addEventListener("click", () => {
               const d = getDayData(selectedISO);
@@ -3812,72 +3788,121 @@
           const notesLabel = h.notes ? esc(h.notes) : "+ note";
           hRow.innerHTML = `
             <div class="activity-main">
-              <div class="activity-name" style="cursor:pointer;" title="Click to edit hotel name">${esc(h.name || "Hotel")}</div>
+              <div class="activity-name">${esc(h.name || "Hotel")}</div>
               <div class="activity-meta">
-                <span class="hotel-checkin-edit" style="cursor:pointer;${h.checkIn ? "" : "opacity:0.7;"}" title="Click to edit check-in">${checkInLabel}</span> &middot; <span class="hotel-loc-edit" style="cursor:pointer;${h.loc ? "" : "opacity:0.7;"}" title="Click to edit location">${locLabel}</span> &middot; <span class="hotel-notes-edit" style="cursor:pointer;${h.notes ? "" : "opacity:0.7;"}" title="Click to edit note">${notesLabel}</span>
+                <span style="${h.checkIn ? "font-weight:600;color:var(--text);" : "opacity:0.7;"}">${checkInLabel}</span> &middot; <span style="${h.loc ? "color:var(--text-muted);" : "opacity:0.7;"}">${locLabel}</span> &middot; <span style="${h.notes ? "color:var(--text-muted);" : "opacity:0.7;"}">${notesLabel}</span>
               </div>
             </div>
             <button class="icon-btn del" title="Remove hotel" aria-label="Remove hotel">&times;</button>
           `;
 
-          function bindHotelFieldEdit(selector, fieldKey, placeholder, initialVal) {
-            hRow.querySelector(selector).addEventListener("click", () => {
-              const targetEl = hRow.querySelector(selector);
-              if (!targetEl) return;
-              const inp = document.createElement("input");
-              inp.type = "text";
-              inp.className = "input";
-              inp.style.padding = selector === ".activity-name" ? "3px 6px" : "2px 6px";
-              inp.style.fontSize = selector === ".activity-name" ? "0.84rem" : "0.78rem";
-              inp.autocomplete = "off";
-              inp.placeholder = placeholder;
-              inp.value = initialVal || "";
-              targetEl.replaceWith(inp);
-              inp.focus();
+          // Click anywhere on hotel card to open entire edit window
+          hRow.querySelector(".activity-main").addEventListener("click", () => {
+            const hEditBox = document.createElement("form");
+            hEditBox.className = "inline-form activity-edit-box";
+            hEditBox.autocomplete = "off";
+            hEditBox.style.cssText = "padding:9px;background:var(--surface);border:1.5px solid var(--trip-accent);border-radius:var(--radius-sm);margin:2px 0;";
+            hEditBox.innerHTML = `
+              <input class="input edit-h-name" type="text" autocomplete="off" placeholder="Hotel name" value="${esc(h.name || "")}" required style="font-weight:600;" />
+              <div class="form-row">
+                <input class="input edit-h-checkin" type="text" autocomplete="off" placeholder="Check-in (e.g., 3:00 PM)" value="${esc(h.checkIn || "")}" />
+                <input class="input edit-h-loc" type="text" autocomplete="off" placeholder="Location" value="${esc(h.loc || "")}" />
+              </div>
+              <input class="input edit-h-notes" type="text" autocomplete="off" placeholder="Note" value="${esc(h.notes || "")}" />
+            `;
 
-              let done = false;
-              const commit = async (picked) => {
-                if (done) return;
-                done = true;
-                const val = picked ? picked.label : inp.value.trim();
-                if (fieldKey === "name" && !val) {
-                  renderInspector();
-                  return;
-                }
-                h[fieldKey] = val;
-                if (fieldKey === "loc") {
-                  if (picked && typeof picked.lat === "number" && typeof picked.lng === "number") {
-                    h.lat = picked.lat;
-                    h.lng = picked.lng;
-                  } else if (!val) {
-                    delete h.lat;
-                    delete h.lng;
-                  } else {
-                    const pt = await lookupPlaceCoords(val);
-                    if (pt) { h.lat = pt.lat; h.lng = pt.lng; }
-                    else { delete h.lat; delete h.lng; }
-                  }
-                  closeSuggestMenu();
-                }
-                saveState();
-                renderAll();
-              };
-              if (fieldKey === "loc") {
-                attachLocationAutocomplete(inp, (picked) => commit(picked));
-              }
-              inp.addEventListener("keydown", (ev) => {
-                ev.stopPropagation();
-                if (ev.key === "Enter") { ev.preventDefault(); commit(); }
-                if (ev.key === "Escape") { done = true; closeSuggestMenu(); renderInspector(); }
-              });
-              inp.addEventListener("blur", () => commit());
+            const hNameInp = hEditBox.querySelector(".edit-h-name");
+            const hCheckInInp = hEditBox.querySelector(".edit-h-checkin");
+            const hLocInp = hEditBox.querySelector(".edit-h-loc");
+            const hNotesInp = hEditBox.querySelector(".edit-h-notes");
+
+            let pendingHLocCoords = null;
+            attachLocationAutocomplete(hLocInp, (picked) => {
+              pendingHLocCoords = (picked && typeof picked.lat === "number" && typeof picked.lng === "number")
+                ? { lat: picked.lat, lng: picked.lng }
+                : null;
+              autoSaveH();
             });
-          }
 
-          bindHotelFieldEdit(".activity-name", "name", "Hotel name", h.name);
-          bindHotelFieldEdit(".hotel-checkin-edit", "checkIn", "Check-in (e.g., 3:00 PM)", h.checkIn);
-          bindHotelFieldEdit(".hotel-loc-edit", "loc", "Location", h.loc);
-          bindHotelFieldEdit(".hotel-notes-edit", "notes", "Note", h.notes);
+            hRow.replaceWith(hEditBox);
+            hNameInp.focus();
+            hNameInp.select();
+
+            let hSaveTimer = null;
+            const refreshViewsKeepInspectorH = () => {
+              renderTripsSidebar();
+              renderStats();
+              renderCalendar();
+              if (activeView === "itinerary") renderItinerary();
+              if (activeView === "map") renderMapView();
+            };
+            const saveHSyncOnly = () => {
+              const newName = hNameInp.value.trim();
+              if (!newName) return false;
+              h.name = newName;
+              h.checkIn = hCheckInInp.value.trim();
+              h.loc = hLocInp.value.trim();
+              h.notes = hNotesInp.value.trim();
+              if (pendingHLocCoords && h.loc) {
+                h.lat = pendingHLocCoords.lat;
+                h.lng = pendingHLocCoords.lng;
+              } else if (!h.loc) {
+                delete h.lat;
+                delete h.lng;
+              }
+              saveState();
+              return true;
+            };
+            const resolveHLocAsync = async () => {
+              const newHLoc = hLocInp.value.trim();
+              if (!newHLoc || (pendingHLocCoords && h.lat === pendingHLocCoords.lat && h.lng === pendingHLocCoords.lng)) return;
+              const pt = await lookupPlaceCoords(newHLoc);
+              if (pt) { h.lat = pt.lat; h.lng = pt.lng; }
+              else { delete h.lat; delete h.lng; }
+              saveState();
+              if (activeView === "map") renderMapView();
+            };
+            const autoSaveH = () => {
+              if (!saveHSyncOnly()) return;
+              refreshViewsKeepInspectorH();
+              resolveHLocAsync();
+            };
+            const commitAndCloseH = () => {
+              if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
+              saveHSyncOnly();
+              closeSuggestMenu();
+              renderAll();
+              resolveHLocAsync();
+            };
+
+            [hNameInp, hCheckInInp, hLocInp, hNotesInp].forEach((inp) => {
+              inp.addEventListener("input", () => {
+                if (hSaveTimer) clearTimeout(hSaveTimer);
+                hSaveTimer = setTimeout(autoSaveH, 250);
+              });
+              inp.addEventListener("change", autoSaveH);
+            });
+
+            hEditBox.addEventListener("focusout", () => {
+              setTimeout(() => {
+                if (!hEditBox.isConnected) return;
+                if (hEditBox.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
+                commitAndCloseH();
+              }, 100);
+            });
+
+            hEditBox.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") {
+                ev.preventDefault();
+                commitAndCloseH();
+              } else if (ev.key === "Escape") {
+                ev.preventDefault();
+                if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
+                closeSuggestMenu();
+                renderAll();
+              }
+            });
+          });
           hRow.querySelector(".del").addEventListener("click", () => {
             const d = activeTrip().days[selectedISO];
             if (d) {
@@ -4015,7 +4040,10 @@
           $(map[k].btn).setAttribute("aria-selected", String(isAct));
           $(map[k].sec).classList.toggle("hidden", !isAct);
         });
-        if (view === "itinerary") renderItinerary();
+        if (view === "itinerary") {
+          renderItinerary();
+          renderWeatherBadges();
+        }
         if (view === "map") {
           if (!selectedISO) {
             const t = activeTrip();
@@ -4644,7 +4672,12 @@
           leafletMap.addControl(new FitControl());
 
           leafletMap.on("click", (e) => {
-            if (!mapPendingStop) return;
+            if (!mapPendingStop) {
+              document.querySelectorAll("#mapStopsPane .loc-edit-row").forEach((el) => el.remove());
+              document.querySelectorAll("#mapStopsPane .map-stop-selected").forEach((el) => el.classList.remove("map-stop-selected"));
+              closeSuggestMenu();
+              return;
+            }
             const t = activeTrip();
             const d = t.days[mapPendingStop.iso];
             if (d) {
@@ -4894,10 +4927,13 @@
             if (existingEdit) {
               closeSuggestMenu();
               existingEdit.remove();
+              item.classList.remove("map-stop-selected");
               return;
             }
             stopsPane.querySelectorAll(".loc-edit-row").forEach((el) => el.remove());
+            stopsPane.querySelectorAll(".map-stop-selected").forEach((el) => el.classList.remove("map-stop-selected"));
             closeSuggestMenu();
+            item.classList.add("map-stop-selected");
             const editRow = document.createElement("div");
             editRow.className = "loc-edit-row";
             editRow.style.cssText = "display:flex;gap:4px;margin-top:4px;";
@@ -4905,15 +4941,9 @@
             inp.type = "text";
             inp.className = "input";
             inp.style.cssText = "flex:1;padding:3px 6px;font-size:0.76rem;";
-            inp.placeholder = "Search place or address...";
+            inp.placeholder = "Search place or address (Enter to save)...";
             inp.value = s.loc || "";
-            const saveBtn = document.createElement("button");
-            saveBtn.type = "button";
-            saveBtn.className = "btn btn-primary btn-sm";
-            saveBtn.style.cssText = "padding:3px 8px;font-size:0.74rem;";
-            saveBtn.textContent = "Save";
             editRow.appendChild(inp);
-            editRow.appendChild(saveBtn);
             item.appendChild(editRow);
             inp.focus();
             inp.select();
@@ -4943,11 +4973,10 @@
             };
 
             attachLocationAutocomplete(inp, (picked) => commitLoc(picked), () => getSearchBiasCoords(s));
-            saveBtn.addEventListener("click", (ev) => { ev.stopPropagation(); commitLoc(); });
             inp.addEventListener("click", (ev) => ev.stopPropagation());
             inp.addEventListener("keydown", (ev) => {
               if (ev.key === "Enter") { ev.preventDefault(); commitLoc(); }
-              else if (ev.key === "Escape") { closeSuggestMenu(); editRow.remove(); }
+              else if (ev.key === "Escape") { closeSuggestMenu(); editRow.remove(); item.classList.remove("map-stop-selected"); }
             });
           };
 
@@ -5358,7 +5387,7 @@
         $("dayActForm").classList.remove("hidden");
         $("dayActTitle").focus();
       });
-      $("cancelDayActBtn").addEventListener("click", () => {
+      $("cancelDayActBtn")?.addEventListener("click", () => {
         $("dayActForm").classList.add("hidden");
         $("showDayActFormBtn").classList.remove("hidden");
       });
@@ -5368,7 +5397,7 @@
         $("nightActForm").classList.remove("hidden");
         $("nightActTitle").focus();
       });
-      $("cancelNightActBtn").addEventListener("click", () => {
+      $("cancelNightActBtn")?.addEventListener("click", () => {
         $("nightActForm").classList.add("hidden");
         $("showNightActFormBtn").classList.remove("hidden");
       });
@@ -5378,7 +5407,7 @@
         $("hotelForm").classList.remove("hidden");
         $("hotelName").focus();
       });
-      $("cancelHotelBtn").addEventListener("click", () => {
+      $("cancelHotelBtn")?.addEventListener("click", () => {
         $("hotelForm").classList.add("hidden");
         const d = selectedISO ? activeTrip().days[selectedISO] : null;
         if (!d || !d.hotel || !d.hotel.name) {
@@ -5593,7 +5622,16 @@
       });
 
       // --- Live Weather Forecast (Open-Meteo free API) ---
-      const weatherData = {};
+      const WEATHER_CACHE_KEY = "trip_planner_weather_v1";
+      let weatherData = {};
+      try {
+        weatherData = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "{}") || {};
+      } catch (e) {
+        weatherData = {};
+      }
+      function saveWeatherCache() {
+        try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(weatherData)); } catch (e) {}
+      }
       const WMO_WEATHER = {
         0: { icon: "☀️", text: "Clear" },
         1: { icon: "🌤️", text: "Mostly Clear" },
@@ -5651,9 +5689,17 @@
       }
 
       let weatherFetchTimeout = null;
+      let weatherHasFetchedOnce = false;
+      const weatherInFlightKeys = new Set();
+
       function triggerWeatherFetch() {
+        if (!weatherHasFetchedOnce) {
+          weatherHasFetchedOnce = true;
+          refreshTripWeather();
+          return;
+        }
         if (weatherFetchTimeout) clearTimeout(weatherFetchTimeout);
-        weatherFetchTimeout = setTimeout(refreshTripWeather, 250);
+        weatherFetchTimeout = setTimeout(refreshTripWeather, 80);
       }
 
       async function refreshTripWeather() {
@@ -5661,11 +5707,15 @@
         const tripDates = getTripDates(t);
         if (!tripDates.length) return;
 
-        const now = new Date();
+        const nowMs = Date.now();
+        const now = new Date(nowMs);
         const todayIso = toISO(now);
         const maxForecastD = new Date(now);
         maxForecastD.setDate(now.getDate() + 14);
         const maxForecastIso = toISO(maxForecastD);
+
+        const LIVE_TTL_MS = 3 * 3600 * 1000;
+        const ARCHIVE_TTL_MS = 7 * 24 * 3600 * 1000;
 
         const groups = {};
         tripDates.forEach((iso) => {
@@ -5677,74 +5727,111 @@
           }
         });
 
-        for (const key of Object.keys(groups)) {
+        await Promise.allSettled(Object.keys(groups).map(async (key) => {
           const grp = groups[key];
-          const needed = grp.dates.filter((iso) => !weatherData[iso]);
-          if (!needed.length) continue;
+          const needed = grp.dates.filter((iso) => {
+            if (weatherInFlightKeys.has(`${key}|${iso}`)) return false;
+            const w = weatherData[iso];
+            if (!w || w.locKey !== key || !w.ts) return true;
+            const isLive = iso >= todayIso && iso <= maxForecastIso;
+            return (nowMs - w.ts) > (isLive ? LIVE_TTL_MS : ARCHIVE_TTL_MS);
+          });
+          if (!needed.length) return;
 
-          const liveDates = needed.filter((iso) => iso >= todayIso && iso <= maxForecastIso);
-          const distantDates = needed.filter((iso) => iso > maxForecastIso || iso < todayIso);
+          needed.forEach((iso) => weatherInFlightKeys.add(`${key}|${iso}`));
+          try {
+            const liveDates = needed.filter((iso) => iso >= todayIso && iso <= maxForecastIso);
+            const distantDates = needed.filter((iso) => iso > maxForecastIso || iso < todayIso);
+            const tasks = [];
 
-          // Live 16-day forecast from Open-Meteo
-          if (liveDates.length > 0) {
-            try {
-              const url = `https://api.open-meteo.com/v1/forecast?latitude=${grp.lat.toFixed(4)}&longitude=${grp.lng.toFixed(4)}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto&forecast_days=16`;
-              const res = await fetch(url);
-              if (res.ok) {
-                const data = await res.json();
-                if (data && data.daily && Array.isArray(data.daily.time)) {
-                  data.daily.time.forEach((tIso, idx) => {
-                    const code = data.daily.weather_code[idx];
-                    const maxF = Math.round(data.daily.temperature_2m_max[idx]);
-                    const minF = Math.round(data.daily.temperature_2m_min[idx]);
-                    const info = WMO_WEATHER[code] || { icon: "🌤️", text: "Fair" };
-                    weatherData[tIso] = { code, maxF, minF, icon: info.icon, text: info.text };
-                  });
-                }
-              }
-            } catch (err) {}
-          }
+            // Live 16-day forecast from Open-Meteo
+            if (liveDates.length > 0) {
+              tasks.push((async () => {
+                try {
+                  const url = `https://api.open-meteo.com/v1/forecast?latitude=${grp.lat.toFixed(4)}&longitude=${grp.lng.toFixed(4)}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto&forecast_days=16`;
+                  const res = await fetch(url);
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.daily && Array.isArray(data.daily.time)) {
+                      const ts = Date.now();
+                      const liveSet = new Set(liveDates);
+                      data.daily.time.forEach((tIso, idx) => {
+                        if (!liveSet.has(tIso)) return;
+                        const code = data.daily.weather_code[idx];
+                        const maxF = Math.round(data.daily.temperature_2m_max[idx]);
+                        const minF = Math.round(data.daily.temperature_2m_min[idx]);
+                        const info = WMO_WEATHER[code] || { icon: "🌤️", text: "Fair" };
+                        weatherData[tIso] = { code, maxF, minF, icon: info.icon, text: info.text, locKey: key, ts };
+                      });
+                      saveWeatherCache();
+                      renderWeatherBadges();
+                    }
+                  }
+                } catch (err) {}
+              })());
+            }
 
-          // Distant future / upcoming trips (>14 days away): fetch seasonal climate archive
-          if (distantDates.length > 0) {
-            try {
-              const sample = distantDates[0];
-              const pYear = parseInt(sample.substring(0, 4), 10);
-              const pastYear = pYear > 2024 ? pYear - 1 : 2024;
-              const startPast = `${pastYear}${distantDates[0].substring(4)}`;
-              const endPast = `${pastYear}${distantDates[distantDates.length - 1].substring(4)}`;
-              const arcUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${grp.lat.toFixed(4)}&longitude=${grp.lng.toFixed(4)}&start_date=${startPast}&end_date=${endPast}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto`;
-              const res = await fetch(arcUrl);
-              if (res.ok) {
-                const data = await res.json();
-                if (data && data.daily && Array.isArray(data.daily.time)) {
-                  data.daily.time.forEach((pIso, idx) => {
-                    const targetIso = distantDates[idx] || `${pYear}${pIso.substring(4)}`;
-                    const code = data.daily.weather_code[idx] ?? 2;
-                    const maxF = Math.round(data.daily.temperature_2m_max[idx]);
-                    const minF = Math.round(data.daily.temperature_2m_min[idx]);
+            // Distant future / upcoming trips (>14 days away): fetch seasonal climate archive
+            if (distantDates.length > 0) {
+              tasks.push((async () => {
+                try {
+                  const sortedDistant = [...distantDates].sort();
+                  const sample = sortedDistant[0];
+                  const pYear = parseInt(sample.substring(0, 4), 10);
+                  const pastYear = pYear > 2024 ? pYear - 1 : 2024;
+                  const startPast = `${pastYear}${sortedDistant[0].substring(4)}`;
+                  const endPast = `${pastYear}${sortedDistant[sortedDistant.length - 1].substring(4)}`;
+                  const arcUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${grp.lat.toFixed(4)}&longitude=${grp.lng.toFixed(4)}&start_date=${startPast}&end_date=${endPast}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto`;
+                  const res = await fetch(arcUrl);
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.daily && Array.isArray(data.daily.time)) {
+                      const ts = Date.now();
+                      const neededByMmDd = {};
+                      sortedDistant.forEach((dIso) => {
+                        const mmdd = dIso.substring(5);
+                        if (!neededByMmDd[mmdd]) neededByMmDd[mmdd] = [];
+                        neededByMmDd[mmdd].push(dIso);
+                      });
+                      data.daily.time.forEach((pIso, idx) => {
+                        const targets = neededByMmDd[pIso.substring(5)];
+                        if (!targets) return;
+                        const code = data.daily.weather_code[idx] ?? 2;
+                        const maxF = Math.round(data.daily.temperature_2m_max[idx]);
+                        const minF = Math.round(data.daily.temperature_2m_min[idx]);
+                        const info = WMO_WEATHER[code] || { icon: "⛅", text: "Typical" };
+                        targets.forEach((targetIso) => {
+                          weatherData[targetIso] = { code, maxF, minF, icon: info.icon, text: `Typical: ${info.text}`, locKey: key, ts };
+                        });
+                      });
+                    }
+                  }
+                } catch (err) {}
+
+                // Immediate seasonal climate baseline guarantee for any remaining unpopulated dates
+                const ts = Date.now();
+                distantDates.forEach((iso) => {
+                  if (!weatherData[iso] || weatherData[iso].locKey !== key) {
+                    const m = parseInt(iso.substring(5, 7), 10);
+                    let maxF = 60, minF = 46, code = 2;
+                    if (m === 12 || m === 1 || m === 2) { maxF = 58; minF = 45; code = 2; }
+                    else if (m >= 3 && m <= 5) { maxF = 66; minF = 49; code = 1; }
+                    else if (m >= 6 && m <= 8) { maxF = 76; minF = 54; code = 0; }
+                    else { maxF = 68; minF = 50; code = 1; }
                     const info = WMO_WEATHER[code] || { icon: "⛅", text: "Typical" };
-                    weatherData[targetIso] = { code, maxF, minF, icon: info.icon, text: `Typical: ${info.text}` };
-                  });
-                }
-              }
-            } catch (err) {}
+                    weatherData[iso] = { code, maxF, minF, icon: info.icon, text: `Typical: ${info.text}`, locKey: key, ts };
+                  }
+                });
+                saveWeatherCache();
+                renderWeatherBadges();
+              })());
+            }
 
-            // Immediate seasonal climate baseline guarantee
-            distantDates.forEach((iso) => {
-              if (!weatherData[iso]) {
-                const m = parseInt(iso.substring(5, 7), 10);
-                let maxF = 60, minF = 46, code = 2;
-                if (m === 12 || m === 1 || m === 2) { maxF = 58; minF = 45; code = 2; }
-                else if (m >= 3 && m <= 5) { maxF = 66; minF = 49; code = 1; }
-                else if (m >= 6 && m <= 8) { maxF = 76; minF = 54; code = 0; }
-                else { maxF = 68; minF = 50; code = 1; }
-                const info = WMO_WEATHER[code] || { icon: "⛅", text: "Typical" };
-                weatherData[iso] = { code, maxF, minF, icon: info.icon, text: `Typical: ${info.text}` };
-              }
-            });
+            await Promise.allSettled(tasks);
+          } finally {
+            needed.forEach((iso) => weatherInFlightKeys.delete(`${key}|${iso}`));
           }
-        }
+        }));
         renderWeatherBadges();
       }
 
@@ -5755,13 +5842,20 @@
           if (w) {
             const isItin = el.classList.contains("itin-weather-slot");
             const cls = isItin ? "itin-weather-badge" : "day-weather-badge";
-            el.innerHTML = `<span class="${cls}" title="${esc(w.text)} · High ${w.maxF}°F / Low ${w.minF}°F">${w.icon} ${w.maxF}° / ${w.minF}°</span>`;
+            el.innerHTML = `<span class="${cls}" title="${esc(w.text)} · High ${w.maxF}°F / Low ${w.minF}°F">${w.icon}</span>`;
             el.style.display = "inline-flex";
           } else {
             el.innerHTML = "";
             el.style.display = "none";
           }
         });
+        if (selectedISO && selDateSubEl) {
+          const dayNum = tripDayNumber(selectedISO);
+          const wInfo = weatherData[selectedISO];
+          const wTxt = wInfo ? ` · ${wInfo.icon}` : "";
+          selDateSubEl.textContent = (dayNum !== null ? `Trip Day ${dayNum}` : "Not in trip date range") + wTxt;
+          if (wInfo) selDateSubEl.title = `${wInfo.text} · High ${wInfo.maxF}°F / Low ${wInfo.minF}°F`;
+        }
       }
 
       // Live Sync (Firebase RTDB)
@@ -6005,7 +6099,17 @@
       renderAll();
       initColumnResizers();
 
+      let hadEditBoxOpenOnMouseDown = false;
+      document.addEventListener("mousedown", (e) => {
+        hadEditBoxOpenOnMouseDown = !!(
+          document.querySelector(".activity-edit-box") &&
+          !e.target.closest(".activity-edit-box, .loc-suggest-menu")
+        );
+      });
+
       document.addEventListener("click", (e) => {
+        const wasEditingActivity = hadEditBoxOpenOnMouseDown;
+        hadEditBoxOpenOnMouseDown = false;
         if (!e.target || !e.target.isConnected) return;
         if (e.target.closest(".topbar .segmented")) arrowFocusTarget = "views";
         else if (e.target.closest("#planFilterSeg")) arrowFocusTarget = "plans";
@@ -6013,17 +6117,26 @@
         else arrowFocusTarget = null;
         if (!e.target.closest(".map-stop-item, .loc-suggest-menu")) {
           const openRows = document.querySelectorAll("#mapStopsPane .loc-edit-row");
-          if (openRows.length) {
+          const selStops = document.querySelectorAll("#mapStopsPane .map-stop-selected");
+          if (openRows.length || selStops.length) {
             openRows.forEach((el) => el.remove());
+            selStops.forEach((el) => el.classList.remove("map-stop-selected"));
             closeSuggestMenu();
           }
         }
         let changed = false;
+        let clearedPill = false;
         if (selectedPill && !e.target.closest(".pill, .itin-pill, .day-emoji-pill, .activity-item, .ctx-menu")) {
           selectedPill = null;
+          clearedPill = true;
           changed = true;
         }
-        if (selectedISO && !e.target.closest(".cal-cell, .itin-table tbody tr, .inspector, .map-stop-item, .map-day-pill, .ctx-menu, #mapView")) {
+        if (
+          !clearedPill &&
+          !wasEditingActivity &&
+          selectedISO &&
+          !e.target.closest(".cal-cell, .itin-table tbody tr, .inspector, .map-stop-item, .map-day-pill, .ctx-menu, #mapView")
+        ) {
           selectedISO = null;
           changed = true;
         }
@@ -6036,6 +6149,28 @@
         const tag = (document.activeElement && document.activeElement.tagName) || "";
         const targetTag = (e.target && e.target.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA" || targetTag === "INPUT" || targetTag === "TEXTAREA") return;
+
+        if (e.key === "Escape") {
+          if (activeSuggestMenu) { closeSuggestMenu(); return; }
+          const openMapRows = document.querySelectorAll("#mapStopsPane .loc-edit-row");
+          const selMapStops = document.querySelectorAll("#mapStopsPane .map-stop-selected");
+          if (openMapRows.length || selMapStops.length) {
+            openMapRows.forEach((el) => el.remove());
+            selMapStops.forEach((el) => el.classList.remove("map-stop-selected"));
+            closeSuggestMenu();
+            return;
+          }
+          if (selectedPill) {
+            selectedPill = null;
+            renderAll();
+            return;
+          }
+          if (selectedISO && (activeView === "calendar" || activeView === "itinerary")) {
+            selectedISO = null;
+            renderAll();
+            return;
+          }
+        }
 
         const mod = e.metaKey || e.ctrlKey;
         const key = e.key.toLowerCase();
