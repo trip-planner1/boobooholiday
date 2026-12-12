@@ -326,6 +326,12 @@
       .workspace.sidebar-hidden .trips-sidebar {
         display: none !important;
       }
+      .workspace.inspector-hidden .inspector {
+        display: block !important;
+      }
+      .workspace.mobile-inspector-hidden .inspector {
+        display: none !important;
+      }
       .inspector {
         position: static !important;
       }
@@ -1242,6 +1248,7 @@
     @media (max-width: 900px) {
       .map-layout { grid-template-columns: 1fr; min-height: 0; }
       .map-stops-pane { max-height: 240px; border-right: none !important; border-bottom: 1px solid var(--border); }
+      .map-layout.stops-hidden .map-stops-pane { display: flex !important; }
       .map-canvas-wrap, #leafletMap { min-height: 340px; height: 340px; }
       .map-stops-edge-handle, .map-stops-reopen-tab { display: none !important; }
     }
@@ -5200,9 +5207,13 @@
 
       const toggleInspector = () => {
         const ws = document.querySelector(".workspace");
-        appState.inspectorHidden = !ws.classList.contains("inspector-hidden");
-        ws.classList.toggle("inspector-hidden", appState.inspectorHidden);
-        saveState(true);
+        if (window.innerWidth <= 900) {
+          ws.classList.toggle("mobile-inspector-hidden");
+        } else {
+          appState.inspectorHidden = !ws.classList.contains("inspector-hidden");
+          ws.classList.toggle("inspector-hidden", appState.inspectorHidden);
+          saveState(true);
+        }
       };
       $("toggleInspectorBtn").addEventListener("click", toggleInspector);
       $("inspectorEdgeHandle").addEventListener("click", toggleInspector);
