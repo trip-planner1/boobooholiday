@@ -1881,19 +1881,19 @@
       <div class="more-menu-wrap">
         <button id="moreMenuBtn" class="btn btn-sm" title="Live Sync, Share, Export, Print, Theme" aria-haspopup="true" aria-expanded="false">Menu</button>
         <div id="moreDropdown" class="more-dropdown hidden" role="menu">
+          <button id="userNameMenuBtn" class="ctx-item" role="menuitem">👤 Set Your Name</button>
           <button id="liveSyncBtn" class="ctx-item" role="menuitem" title="Connect to Firebase for real-time multi-user editing">
-            <span id="syncLabel">Live Sync</span>
+            <span>🔄 <span id="syncLabel">Live Sync</span></span>
             <span id="syncDot" class="sync-dot"></span>
           </button>
           <div class="ctx-sep"></div>
-          <button id="shareLinkBtn" class="ctx-item" role="menuitem">Share Link</button>
-          <button id="exportBtn" class="ctx-item" role="menuitem">Export Excel (.csv)</button>
+          <button id="shareLinkBtn" class="ctx-item" role="menuitem">🔗 Share Link</button>
+          <button id="exportBtn" class="ctx-item" role="menuitem">📊 Export Excel (.csv)</button>
           <button id="exportIcsBtn" class="ctx-item" role="menuitem">📅 Export to Calendar (.ics)</button>
-          <button id="printBtn" class="ctx-item" role="menuitem">Print / PDF</button>
           <button id="installAppBtn" class="ctx-item" role="menuitem">📱 Add to Home Screen</button>
           <div class="ctx-sep"></div>
-          <button id="gmapsKeyBtn" class="ctx-item" role="menuitem">Google Maps API Key</button>
-          <button id="themeBtn" class="ctx-item" role="menuitem">Toggle Dark Mode</button>
+          <button id="editHistoryBtn" class="ctx-item" role="menuitem">🕒 Edit History</button>
+          <button id="themeBtn" class="ctx-item" role="menuitem">🌚 Dark Mode</button>
         </div>
       </div>
     </div>
@@ -2121,6 +2121,25 @@
         </div>
         <button type="button" id="disconnectSyncBtn" class="btn btn-sm btn-danger hidden">Disconnect Live Sync</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Edit History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h2 id="historyModalTitle">🕒 Edit History</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="clearHistoryBtn" type="button" class="btn btn-sm" style="font-size:0.74rem;">Clear</button>
+          <button id="closeHistoryModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <label style="font-size:0.78rem;font-weight:600;white-space:nowrap;" for="historyUserNameInput">Your Name:</label>
+        <input id="historyUserNameInput" class="input" type="text" placeholder="e.g., Maryam" style="flex:1;padding:4px 8px;font-size:0.8rem;" />
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Select any older version below to restore it. Your current version is saved automatically before restoring.</div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -2653,6 +2672,7 @@
         }
 
         document.documentElement.setAttribute("data-theme", appState.theme || "light");
+        if (typeof updateThemeBtnUI === "function") updateThemeBtnUI();
         const ws = document.querySelector(".workspace");
         ws.classList.add("sidebar-hidden");
         ws.classList.toggle("inspector-hidden", !!appState.inspectorHidden);
@@ -2667,6 +2687,44 @@
         $("syncLabel").textContent = label || "Live Sync";
       }
 
+      const USER_NAME_KEY = "trip_planner_username_v1";
+      const USER_COLORS = [
+        { dot: "#2563eb", bg: "rgba(37, 99, 235, 0.12)", border: "rgba(37, 99, 235, 0.35)", text: "#1d4ed8" },
+        { dot: "#059669", bg: "rgba(5, 150, 105, 0.12)", border: "rgba(5, 150, 105, 0.35)", text: "#047857" },
+        { dot: "#9333ea", bg: "rgba(147, 51, 234, 0.12)", border: "rgba(147, 51, 234, 0.35)", text: "#7e22ce" },
+        { dot: "#d97706", bg: "rgba(217, 119, 6, 0.12)", border: "rgba(217, 119, 6, 0.35)", text: "#b45309" },
+        { dot: "#e11d48", bg: "rgba(225, 29, 72, 0.12)", border: "rgba(225, 29, 72, 0.35)", text: "#be123c" },
+        { dot: "#0d9488", bg: "rgba(13, 148, 136, 0.12)", border: "rgba(13, 148, 136, 0.35)", text: "#0f766e" },
+        { dot: "#4f46e5", bg: "rgba(79, 70, 229, 0.12)", border: "rgba(79, 70, 229, 0.35)", text: "#4338ca" },
+        { dot: "#ea580c", bg: "rgba(234, 88, 12, 0.12)", border: "rgba(234, 88, 12, 0.35)", text: "#c2410c" }
+      ];
+      function getUserColor(name) {
+        const str = String(name || "User").trim().toLowerCase();
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        return USER_COLORS[Math.abs(h) % USER_COLORS.length];
+      }
+      function getUserName() {
+        try {
+          const v = (localStorage.getItem(USER_NAME_KEY) || "").trim();
+          if (v) return v;
+        } catch (e) {}
+        const ua = navigator.userAgent || "";
+        if (/iPhone/i.test(ua)) return "iPhone";
+        if (/iPad/i.test(ua)) return "iPad";
+        if (/Macintosh|Mac OS/i.test(ua)) return "Mac";
+        return "Guest";
+      }
+      function updateUserNameMenuUI() {
+        const btn = $("userNameMenuBtn");
+        if (!btn) return;
+        let saved = "";
+        try { saved = (localStorage.getItem(USER_NAME_KEY) || "").trim(); } catch (e) {}
+        const name = getUserName();
+        const col = getUserColor(name);
+        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span>👤</span><span>${saved ? esc(saved) : "Set Your Name"}</span><span style="width:8px;height:8px;border-radius:999px;background:${col.dot};display:inline-block;flex-shrink:0;"></span></span>`;
+      }
+
       function pushToRemote() {
         if (!syncConfig.dbUrl || !syncConfig.roomId) return;
         clearTimeout(pushTimer);
@@ -2677,6 +2735,7 @@
               trips: appState.trips,
               activeTripId: appState.activeTripId,
               _clientId: clientId,
+              _editedBy: getUserName(),
               _updatedAt: Date.now()
             };
             const res = await fetch(url, {
@@ -2733,6 +2792,100 @@
         showToast("Redone");
       }
 
+      const EDIT_HISTORY_KEY = "trip_planner_edit_history_v1";
+      function loadEditHistory() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(EDIT_HISTORY_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function summarizeSnapshot(snapStr) {
+        try {
+          const s = JSON.parse(snapStr);
+          const tr = (s.trips || []).find((x) => x.id === s.activeTripId) || (s.trips || [])[0];
+          if (!tr) return "Empty trip";
+          let actCount = 0;
+          const days = tr.days || {};
+          Object.keys(days).forEach((iso) => {
+            actCount += (days[iso].day || []).length + (days[iso].night || []).length + (days[iso].hotel && days[iso].hotel.name ? 1 : 0);
+          });
+          return `${tr.title || "Untitled"} · ${actCount} item${actCount === 1 ? "" : "s"}`;
+        } catch (e) { return "Saved version"; }
+      }
+      function recordEditHistory(snapStr, label = "", author = null) {
+        if (!snapStr) return;
+        const list = loadEditHistory();
+        const now = Date.now();
+        const who = author || getUserName();
+        if (list.length > 0 && list[0].snapshot === snapStr) return;
+        const summary = summarizeSnapshot(snapStr);
+        if (list.length > 0 && (now - list[0].ts) < 15000 && !label && !list[0].pinnedLabel && list[0].author === who) {
+          list[0].ts = now;
+          list[0].snapshot = snapStr;
+          list[0].summary = summary;
+        } else {
+          list.unshift({ id: now + "_" + Math.random().toString(36).slice(2, 6), ts: now, author: who, summary, pinnedLabel: label, snapshot: snapStr });
+        }
+        while (list.length > 40) list.pop();
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            localStorage.setItem(EDIT_HISTORY_KEY, JSON.stringify(list));
+            break;
+          } catch (e) {
+            if (list.length > 1) list.pop();
+            else break;
+          }
+        }
+      }
+      function formatHistoryTime(ts) {
+        const d = new Date(ts);
+        const now = new Date();
+        const sameDay = d.toDateString() === now.toDateString();
+        const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        if (sameDay) return `Today, ${timeStr}`;
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + `, ${timeStr}`;
+      }
+      function renderHistoryModal() {
+        const listEl = $("historyList");
+        if (!listEl) return;
+        const list = loadEditHistory();
+        listEl.innerHTML = "";
+        if (!list.length) {
+          listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.84rem;">No saved versions yet. Edits are recorded automatically as you plan.</div>`;
+          return;
+        }
+        list.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);";
+          const isCurrent = entry.snapshot === currentSnapshot;
+          const badge = isCurrent ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:var(--trip-badge-bg);color:var(--trip-accent);border:1px solid var(--trip-badge-border);font-weight:600;margin-left:6px;">Current</span>` : "";
+          const uCol = entry.author ? getUserColor(entry.author) : null;
+          const authorHtml = entry.author ? `<span style="font-size:0.68rem;padding:1px 7px;border-radius:999px;background:${uCol.bg};color:${uCol.text};border:1px solid ${uCol.border};font-weight:600;margin-left:6px;display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:999px;background:${uCol.dot};display:inline-block;"></span>${esc(entry.author)}</span>` : "";
+          const labelHtml = entry.pinnedLabel ? `<span style="font-size:0.7rem;color:var(--text-muted);margin-left:6px;">(${esc(entry.pinnedLabel)})</span>` : "";
+          row.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:0.82rem;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;">${esc(formatHistoryTime(entry.ts))}${authorHtml}${badge}${labelHtml}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(entry.summary || "Saved version")}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${isCurrent ? "" : "btn-primary"}" ${isCurrent ? "disabled" : ""} style="flex-shrink:0;">${isCurrent ? "Active" : "Restore"}</button>
+          `;
+          if (!isCurrent) {
+            row.querySelector("button").addEventListener("click", () => {
+              if (currentSnapshot) {
+                recordEditHistory(currentSnapshot, "Before restore");
+                undoStack.push(currentSnapshot);
+                if (undoStack.length > 50) undoStack.shift();
+              }
+              applySnapshot(entry.snapshot);
+              recordEditHistory(entry.snapshot, `Restored ${formatHistoryTime(entry.ts)}`);
+              $("historyModal").classList.add("hidden");
+              showToast(`Restored version from ${formatHistoryTime(entry.ts)}`);
+            });
+          }
+          listEl.appendChild(row);
+        });
+      }
+
       function saveState(skipRemote = false, skipHistory = false) {
         if (!skipHistory) {
           const nextSnap = takeSnapshot();
@@ -2742,6 +2895,7 @@
             redoStack.length = 0;
           }
           currentSnapshot = nextSnap;
+          recordEditHistory(nextSnap);
           updateUndoRedoBtns();
         }
         try {
@@ -4553,7 +4707,7 @@
         return gmapsSdkPromise;
       }
 
-      $("gmapsKeyBtn").addEventListener("click", () => {
+      $("gmapsKeyBtn")?.addEventListener("click", () => {
         const k = getGmapsKey();
         $("gmapsKeyInput").value = k;
         $("clearGmapsKeyBtn").classList.toggle("hidden", !k);
@@ -5768,9 +5922,17 @@
         showToast("Day cleared");
       });
 
+      function updateThemeBtnUI() {
+        const btn = $("themeBtn");
+        if (!btn) return;
+        const isDark = (appState.theme === "dark");
+        btn.textContent = isDark ? "🌝 Light Mode" : "🌚 Dark Mode";
+      }
+      updateThemeBtnUI();
       $("themeBtn").addEventListener("click", () => {
         appState.theme = appState.theme === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", appState.theme);
+        updateThemeBtnUI();
         saveState(true);
       });
 
@@ -5848,7 +6010,7 @@
         moreMenuBtn.setAttribute("aria-expanded", "false");
       });
 
-      $("printBtn").addEventListener("click", () => window.print());
+      $("printBtn")?.addEventListener("click", () => window.print());
 
       function csvCell(val) {
         const s = String(val ?? "");
@@ -6250,8 +6412,16 @@
           }
           syncInputsToActiveTrip();
           currentSnapshot = takeSnapshot();
+          const editorName = remote._editedBy || "Collaborator";
+          recordEditHistory(currentSnapshot, "", editorName);
           saveState(true, true);
           renderAll();
+          if (remote._editedBy) {
+            const eCol = getUserColor(editorName);
+            const dotEl = $("syncDot");
+            if (dotEl) dotEl.style.background = eCol.dot;
+            setSyncStatus("live", `${editorName} edited`);
+          }
         }
       }
 
@@ -6302,6 +6472,48 @@
       $("liveSyncBtn").addEventListener("click", () => $("syncModal").classList.remove("hidden"));
       $("closeSyncModalBtn").addEventListener("click", () => $("syncModal").classList.add("hidden"));
       $("syncModal").addEventListener("click", (e) => { if (e.target === $("syncModal")) $("syncModal").classList.add("hidden"); });
+
+      updateUserNameMenuUI();
+      $("userNameMenuBtn").addEventListener("click", () => {
+        $("moreDropdown").classList.add("hidden");
+        let cur = "";
+        try { cur = (localStorage.getItem(USER_NAME_KEY) || "").trim(); } catch (e) {}
+        const next = prompt("Enter your display name (for Edit History & Live Sync):", cur);
+        if (next === null) return;
+        const clean = next.trim();
+        try {
+          if (clean) localStorage.setItem(USER_NAME_KEY, clean);
+          else localStorage.removeItem(USER_NAME_KEY);
+        } catch (e) {}
+        updateUserNameMenuUI();
+        showToast(clean ? `Signed in as ${clean}` : "Cleared display name");
+      });
+
+      $("editHistoryBtn").addEventListener("click", () => {
+        $("moreDropdown").classList.add("hidden");
+        const nameInp = $("historyUserNameInput");
+        if (nameInp) {
+          try { nameInp.value = localStorage.getItem(USER_NAME_KEY) || ""; } catch (e) {}
+        }
+        renderHistoryModal();
+        $("historyModal").classList.remove("hidden");
+      });
+      $("historyUserNameInput").addEventListener("input", () => {
+        const clean = $("historyUserNameInput").value.trim();
+        try {
+          if (clean) localStorage.setItem(USER_NAME_KEY, clean);
+          else localStorage.removeItem(USER_NAME_KEY);
+        } catch (e) {}
+        updateUserNameMenuUI();
+      });
+      $("closeHistoryModalBtn").addEventListener("click", () => $("historyModal").classList.add("hidden"));
+      $("historyModal").addEventListener("click", (e) => { if (e.target === $("historyModal")) $("historyModal").classList.add("hidden"); });
+      $("clearHistoryBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(EDIT_HISTORY_KEY); } catch (e) {}
+        if (currentSnapshot) recordEditHistory(currentSnapshot, "Current");
+        renderHistoryModal();
+        showToast("History cleared");
+      });
 
       $("syncForm").addEventListener("submit", (e) => {
         e.preventDefault();
