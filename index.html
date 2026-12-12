@@ -317,6 +317,12 @@
     }
 
     @media (max-width: 900px) {
+      html {
+        font-size: 9.6px;
+      }
+      body {
+        font-size: 1rem;
+      }
       .topbar {
         min-width: 0;
         width: 100%;
@@ -387,9 +393,35 @@
       .inspector {
         position: static !important;
       }
+      .cal-scroll-wrap {
+        overflow-x: hidden;
+      }
       .cal-weekdays,
       .cal-grid {
-        min-width: 690px;
+        min-width: 0;
+        width: 100%;
+      }
+      .cal-weekdays > div {
+        padding: 5px 2px;
+        font-size: 0.72rem;
+      }
+      .cal-cell {
+        min-height: 76px;
+        padding: 3px 2px;
+        gap: 3px;
+      }
+      .cal-cell-top {
+        font-size: 0.68rem;
+        gap: 1px;
+        flex-wrap: wrap;
+      }
+      .trip-day-badge {
+        font-size: 0.6rem;
+        padding: 1px 3px;
+      }
+      .pill {
+        font-size: 0.68rem;
+        padding: 2px 4px;
       }
     }
 
@@ -1117,25 +1149,30 @@
     [data-theme="dark"] .itin-date-sub { color: #93b4e8; }
     @media (max-width: 780px) {
       .itinerary-wrap {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow-x: hidden;
       }
       .itin-table {
-        font-size: 0.73rem;
+        font-size: 0.75rem;
         table-layout: fixed;
-        min-width: 480px;
+        min-width: 0;
         width: 100%;
       }
+      .itin-table th:nth-child(1), .itin-table td:nth-child(1) { width: 17% !important; white-space: normal; }
+      .itin-table th:nth-child(2), .itin-table td:nth-child(2) { width: 30% !important; }
+      .itin-table th:nth-child(3), .itin-table td:nth-child(3) { width: 30% !important; }
+      .itin-table th:nth-child(4), .itin-table td:nth-child(4) { width: 23% !important; }
       .itin-table th, .itin-table td {
-        padding: 6px 6px;
+        padding: 5px 4px;
         word-break: normal;
         overflow-wrap: break-word;
         vertical-align: top;
       }
+      .itin-date-cell { padding-bottom: 18px !important; }
+      .itin-date-sub { left: 4px; bottom: 4px; }
       .itin-pill {
-        padding: 3px 6px;
+        padding: 3px 5px;
         font-size: 0.72rem;
-        gap: 3px 6px;
+        gap: 2px 4px;
         flex-wrap: wrap;
         word-break: normal;
         overflow-wrap: break-word;
@@ -1582,33 +1619,33 @@
       }
     }
 
-    /* Phone ONLY in vertical mode: make top buttons and day pills bigger */
+    /* Phone ONLY in vertical mode: compact proportional touch targets */
     @media (orientation: portrait) and (max-width: 600px) {
       .trips-switcher-btn {
-        padding: 6px 12px 6px 8px !important;
+        padding: 4px 10px 4px 7px !important;
         font-size: 0.96rem !important;
-        min-height: 36px !important;
+        min-height: 26px !important;
       }
       .topbar .segmented button {
         flex: 1 !important;
-        padding: 7px 6px !important;
+        padding: 4px 6px !important;
         font-size: 0.82rem !important;
-        min-height: 36px !important;
+        min-height: 26px !important;
       }
       .toolbar-actions .btn {
-        padding: 7px 12px !important;
+        padding: 4px 9px !important;
         font-size: 0.86rem !important;
-        min-height: 36px !important;
+        min-height: 26px !important;
       }
       #planFilterSeg button {
-        padding: 6px 13px !important;
+        padding: 4px 10px !important;
         font-size: 0.84rem !important;
-        min-height: 32px !important;
+        min-height: 24px !important;
       }
       .map-day-pill {
-        padding: 7px 14px !important;
+        padding: 4px 10px !important;
         font-size: 0.84rem !important;
-        min-height: 32px !important;
+        min-height: 24px !important;
       }
     }
 
