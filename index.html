@@ -1817,6 +1817,22 @@
       }
     }
 
+    [data-hide-emojis="1"] .day-emoji-pill {
+      display: none !important;
+    }
+    [data-hide-weather="1"] .weather-slot,
+    [data-hide-weather="1"] .day-weather-badge,
+    [data-hide-weather="1"] .itin-weather-badge {
+      display: none !important;
+    }
+    .decor-toggle-btn.is-off {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+    @media (max-width: 600px) {
+      .decor-btn-lbl { display: none; }
+    }
+
     @media print {
       .topbar .toolbar-actions, .trips-sidebar, .inspector, .btn { display: none !important; }
       .workspace { grid-template-columns: 1fr; }
@@ -1859,6 +1875,8 @@
     </div>
 
     <div class="toolbar-actions">
+      <button id="toggleEmojisBtn" type="button" class="btn btn-sm decor-toggle-btn" title="Show or hide day emojis"><svg viewBox="0 0 20 20" width="14" height="14" style="vertical-align:-2px;display:inline-block;" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><circle cx="7.3" cy="8.2" r="1" fill="currentColor" stroke="none"/><circle cx="12.7" cy="8.2" r="1" fill="currentColor" stroke="none"/><path d="M6.8 12.1c.8 1.5 1.9 2.2 3.2 2.2s2.4-.7 3.2-2.2"/></svg><span class="decor-btn-lbl"> Emojis</span></button>
+      <button id="toggleWeatherBtn" type="button" class="btn btn-sm decor-toggle-btn" title="Show or hide weather icons">🌤️<span class="decor-btn-lbl"> Weather</span></button>
       <button id="toggleInspectorBtn" class="btn btn-sm" title="Show or hide Day Planner sidebar">&#9776; Day Edit</button>
       <div class="more-menu-wrap">
         <button id="moreMenuBtn" class="btn btn-sm" title="Live Sync, Share, Export, Print, Theme" aria-haspopup="true" aria-expanded="false">Menu</button>
@@ -5754,6 +5772,35 @@
         appState.theme = appState.theme === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", appState.theme);
         saveState(true);
+      });
+
+      const HIDE_EMOJIS_KEY = "trip_planner_hide_emojis_v1";
+      const HIDE_WEATHER_KEY = "trip_planner_hide_weather_v1";
+      function applyEmojiVisibility(hidden) {
+        if (hidden) document.documentElement.setAttribute("data-hide-emojis", "1");
+        else document.documentElement.removeAttribute("data-hide-emojis");
+        $("toggleEmojisBtn")?.classList.toggle("is-off", hidden);
+      }
+      function applyWeatherVisibility(hidden) {
+        if (hidden) document.documentElement.setAttribute("data-hide-weather", "1");
+        else document.documentElement.removeAttribute("data-hide-weather");
+        $("toggleWeatherBtn")?.classList.toggle("is-off", hidden);
+      }
+      try {
+        applyEmojiVisibility(localStorage.getItem(HIDE_EMOJIS_KEY) === "1");
+        applyWeatherVisibility(localStorage.getItem(HIDE_WEATHER_KEY) === "1");
+      } catch (e) {}
+      $("toggleEmojisBtn").addEventListener("click", () => {
+        const nextHidden = document.documentElement.getAttribute("data-hide-emojis") !== "1";
+        try { localStorage.setItem(HIDE_EMOJIS_KEY, nextHidden ? "1" : "0"); } catch (e) {}
+        applyEmojiVisibility(nextHidden);
+        renderAll();
+      });
+      $("toggleWeatherBtn").addEventListener("click", () => {
+        const nextHidden = document.documentElement.getAttribute("data-hide-weather") !== "1";
+        try { localStorage.setItem(HIDE_WEATHER_KEY, nextHidden ? "1" : "0"); } catch (e) {}
+        applyWeatherVisibility(nextHidden);
+        renderAll();
       });
 
       const toggleSidebarBtn = $("toggleSidebarBtn");
