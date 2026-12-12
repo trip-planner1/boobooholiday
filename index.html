@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trip Planner — Calendar &amp; Itinerary</title>
+  <title>Spatz — Trip Planner</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="BooBoo Holiday" />
+  <meta name="apple-mobile-web-app-title" content="Spatz" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#5b8def" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -226,7 +226,9 @@
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
+      width: max-content;
       min-width: 155px;
+      max-width: calc(100vw - 20px);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -236,6 +238,9 @@
       flex-direction: column;
       gap: 2px;
       z-index: 40;
+    }
+    .more-dropdown .ctx-item {
+      white-space: nowrap;
     }
 
     .trips-switcher-wrap { position: relative; }
@@ -375,46 +380,63 @@
       .trip-banner {
         flex-wrap: wrap;
         padding: 9px 10px;
-        gap: 7px;
+        gap: 7px 6px;
+        align-items: center;
       }
-      .trip-banner > div:first-child {
-        flex: 1 1 100% !important;
-        min-width: 0 !important;
-      }
+      .trip-banner > div:first-child,
       .trip-banner > div:last-child {
-        width: 100%;
-        flex-wrap: nowrap !important;
-        justify-content: space-between;
-        gap: 6px !important;
+        display: contents !important;
       }
+      .trip-emoji-btn { order: 1; flex-shrink: 0; }
       .trip-title-input {
-        font-size: 1.15rem !important;
+        order: 2;
+        flex: 1 1 80px !important;
         min-width: 0 !important;
+        font-size: 1.08rem !important;
       }
       .trip-dates-bar {
-        gap: 3px !important;
-        flex-shrink: 1;
+        order: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px !important;
+        flex-shrink: 0;
         min-width: 0;
+      }
+      .trip-dates-bar span {
+        display: none;
       }
       .trip-dates-bar input[type="date"] {
         font-size: 0.72rem;
-        padding: 2px 4px;
+        padding: 1.5px 4px;
         min-width: 0;
+        line-height: 1.2;
       }
+      .trip-banner-break {
+        display: block !important;
+        order: 4;
+        flex-basis: 100%;
+        height: 0;
+      }
+      #planFilterSeg { order: 5; }
       .trip-color-dots {
-        gap: 3px !important;
+        order: 6;
+        margin-left: auto;
+        gap: 4px !important;
         flex-shrink: 0;
       }
       .trip-color-dot {
-        width: 11px;
-        height: 11px;
+        width: 12px;
+        height: 12px;
       }
       .cal-month-title {
         font-size: 1.15rem;
       }
       .cal-header .btn-sm {
-        font-size: 0.85rem;
-        padding: 4px 8px;
+        font-size: 0.72rem !important;
+        padding: 3px 6px !important;
+        min-height: 22px !important;
+        line-height: 1.2;
       }
       .workspace.sidebar-hidden .trips-sidebar {
         display: none !important;
@@ -1564,6 +1586,7 @@
     }
     @media (max-width: 900px) {
       .notes-grid { grid-template-columns: 1fr; }
+      .trip-notes-area { min-height: 140px; height: 150px; }
     }
     .notes-card {
       padding: 16px;
@@ -1702,6 +1725,93 @@
       }
     }
 
+    /* Phone: compact font sizes ONLY for Calendar & Itinerary tables */
+    @media (max-width: 900px) {
+      .cal-weekdays,
+      .cal-grid {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      .cal-weekdays > div {
+        font-size: 8.5px !important;
+        padding: 4px 1px !important;
+      }
+      .cal-cell {
+        min-height: 64px !important;
+        padding: 3px 2px !important;
+        gap: 2px !important;
+      }
+      .cal-cell-top {
+        font-size: 9px !important;
+        gap: 1px !important;
+        flex-wrap: nowrap !important;
+      }
+      .cal-day-num {
+        font-size: 9px !important;
+        width: auto !important;
+        height: auto !important;
+        white-space: nowrap !important;
+      }
+      .day-weather-badge,
+      .day-emoji-pill {
+        font-size: 9.5px !important;
+      }
+      .trip-day-badge {
+        display: none !important;
+      }
+      .pill {
+        font-size: 8.5px !important;
+        line-height: 1.2 !important;
+        padding: 1.5px 3px !important;
+        border-radius: 3px !important;
+      }
+      .pill-more {
+        font-size: 8px !important;
+      }
+
+      .itin-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        table-layout: fixed !important;
+      }
+      .itin-table th {
+        font-size: 8.5px !important;
+        padding: 4px 4px !important;
+      }
+      .itin-table td {
+        font-size: 9px !important;
+        padding: 4px 4px !important;
+      }
+      .itin-date-cell {
+        font-size: 9px !important;
+        padding-bottom: 14px !important;
+      }
+      .itin-date-wk {
+        font-size: 8px !important;
+      }
+      .itin-date-sub {
+        font-size: 8px !important;
+        left: 4px !important;
+        bottom: 3px !important;
+      }
+      .itin-weather-badge {
+        font-size: 9.5px !important;
+      }
+      .itin-pill {
+        font-size: 8.5px !important;
+        line-height: 1.25 !important;
+        padding: 2px 4px !important;
+        gap: 2px 4px !important;
+      }
+      .itin-drive-badge {
+        font-size: 7.5px !important;
+      }
+      .trip-notes-area {
+        min-height: 140px !important;
+        height: 150px !important;
+      }
+    }
+
     @media print {
       .topbar .toolbar-actions, .trips-sidebar, .inspector, .btn { display: none !important; }
       .workspace { grid-template-columns: 1fr; }
@@ -1774,6 +1884,7 @@
           <button id="tripEmojiBtn" type="button" class="trip-emoji-btn" title="Click to change trip icon">✈️</button>
           <input id="tripTitle" class="trip-title-input" style="font-size:1.12rem;font-weight:700;flex:1;min-width:140px;" type="text" value="My Trip Plan" aria-label="Trip name" />
         </div>
+        <div class="trip-banner-break" style="display:none;"></div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           <div class="segmented" id="planFilterSeg" role="group" aria-label="Plan filter" style="padding:2px;">
             <button type="button" data-plan="all" class="active" style="padding:3px 9px;font-size:0.78rem;">All</button>
@@ -2985,10 +3096,10 @@
             <div class="cal-cell-top">
               <div style="display:flex;align-items:center;gap:2px;min-width:0;">
                 <span class="cal-day-num" style="white-space:nowrap;${dayOfMonth === 1 ? "width:auto;padding:0 2px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>
-                ${dayEmoji}
+                <span class="weather-slot" data-weather-iso="${iso}"></span>
               </div>
               <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
-                <span class="weather-slot" data-weather-iso="${iso}"></span>
+                ${dayEmoji}
                 ${dayNum !== null ? `<span class="trip-day-badge">Day ${dayNum}</span>` : ""}
               </div>
             </div>
@@ -3788,7 +3899,7 @@
               editBox.autocomplete = "off";
               editBox.style.cssText = "padding:9px;background:var(--surface);border:1.5px solid var(--trip-accent);border-radius:var(--radius-sm);margin:2px 0;";
               editBox.innerHTML = `
-                <input class="input edit-title" type="text" autocomplete="off" placeholder="Activity title" value="${esc(item.title)}" required style="font-weight:600;" />
+                <input class="input edit-title" type="text" autocomplete="off" placeholder="Activity title" value="${esc(item.title)}" style="font-weight:600;" />
                 <div class="form-row">
                   <input class="input edit-time" type="time" value="${item.time || ""}" aria-label="Activity time" />
                   <input class="input edit-loc" type="text" autocomplete="off" placeholder="Location" value="${esc(item.loc || "")}" />
@@ -3854,6 +3965,18 @@
               };
               const commitAndClose = () => {
                 if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+                const newTitle = titleInp.value.trim();
+                if (!newTitle) {
+                  const d = getDayData(selectedISO);
+                  if (d && Array.isArray(d[type])) {
+                    d[type].splice(idx, 1);
+                    cleanupDayIfEmpty(selectedISO);
+                    saveState();
+                  }
+                  closeSuggestMenu();
+                  renderAll();
+                  return;
+                }
                 saveSyncOnly();
                 closeSuggestMenu();
                 renderAll();
@@ -3876,6 +3999,10 @@
                 }, 100);
               });
 
+              editBox.addEventListener("submit", (ev) => {
+                ev.preventDefault();
+                commitAndClose();
+              });
               editBox.addEventListener("keydown", (ev) => {
                 if (ev.key === "Enter") {
                   ev.preventDefault();
@@ -3933,7 +4060,7 @@
             hEditBox.autocomplete = "off";
             hEditBox.style.cssText = "padding:9px;background:var(--surface);border:1.5px solid var(--trip-accent);border-radius:var(--radius-sm);margin:2px 0;";
             hEditBox.innerHTML = `
-              <input class="input edit-h-name" type="text" autocomplete="off" placeholder="Hotel name" value="${esc(h.name || "")}" required style="font-weight:600;" />
+              <input class="input edit-h-name" type="text" autocomplete="off" placeholder="Hotel name" value="${esc(h.name || "")}" style="font-weight:600;" />
               <div class="form-row">
                 <input class="input edit-h-checkin" type="text" autocomplete="off" placeholder="Check-in (e.g., 3:00 PM)" value="${esc(h.checkIn || "")}" />
                 <input class="input edit-h-loc" type="text" autocomplete="off" placeholder="Location" value="${esc(h.loc || "")}" />
@@ -3999,7 +4126,33 @@
             };
             const commitAndCloseH = () => {
               if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
-              saveHSyncOnly();
+              const newName = hNameInp.value.trim();
+              const newCheckIn = hCheckInInp.value.trim();
+              const newLoc = hLocInp.value.trim();
+              const newNotes = hNotesInp.value.trim();
+              if (!newName && !newCheckIn && !newLoc && !newNotes) {
+                const d = activeTrip().days[selectedISO];
+                if (d) {
+                  d.hotel = null;
+                  cleanupDayIfEmpty(selectedISO);
+                  saveState();
+                }
+                closeSuggestMenu();
+                renderAll();
+                return;
+              }
+              h.name = newName;
+              h.checkIn = newCheckIn;
+              h.loc = newLoc;
+              h.notes = newNotes;
+              if (pendingHLocCoords && h.loc) {
+                h.lat = pendingHLocCoords.lat;
+                h.lng = pendingHLocCoords.lng;
+              } else if (!h.loc) {
+                delete h.lat;
+                delete h.lng;
+              }
+              saveState();
               closeSuggestMenu();
               renderAll();
               resolveHLocAsync();
@@ -4021,6 +4174,10 @@
               }, 100);
             });
 
+            hEditBox.addEventListener("submit", (ev) => {
+              ev.preventDefault();
+              commitAndCloseH();
+            });
             hEditBox.addEventListener("keydown", (ev) => {
               if (ev.key === "Enter") {
                 ev.preventDefault();
@@ -5374,25 +5531,32 @@
           loc: $("dayActLoc").value.trim(),
           note: $("dayActNote").value.trim()
         };
-        if (pendingDayActCoords && entry.loc) {
-          entry.lat = pendingDayActCoords.lat;
-          entry.lng = pendingDayActCoords.lng;
-        } else if (entry.loc) {
-          const pt = await lookupPlaceCoords(entry.loc);
-          if (pt) { entry.lat = pt.lat; entry.lng = pt.lng; }
-        }
+        const pickedCoords = pendingDayActCoords;
         pendingDayActCoords = null;
-        getDayData(selectedISO).day.push(entry);
         $("dayActTitle").value = "";
         $("dayActTime").value = "";
         $("dayActLoc").value = "";
         $("dayActNote").value = "";
         closeSuggestMenu();
+        if (pickedCoords && entry.loc) {
+          entry.lat = pickedCoords.lat;
+          entry.lng = pickedCoords.lng;
+        }
+        getDayData(selectedISO).day.push(entry);
         saveState();
         renderAll();
         $("dayActForm").classList.add("hidden");
         $("showDayActFormBtn").classList.remove("hidden");
         showToast("Day activity saved");
+        if (!pickedCoords && entry.loc) {
+          const pt = await lookupPlaceCoords(entry.loc);
+          if (pt) {
+            entry.lat = pt.lat;
+            entry.lng = pt.lng;
+            saveState();
+            if (activeView === "map") renderMapView();
+          }
+        }
       }
 
       async function submitNightAct() {
@@ -5406,25 +5570,32 @@
           loc: $("nightActLoc").value.trim(),
           note: $("nightActNote").value.trim()
         };
-        if (pendingNightActCoords && entry.loc) {
-          entry.lat = pendingNightActCoords.lat;
-          entry.lng = pendingNightActCoords.lng;
-        } else if (entry.loc) {
-          const pt = await lookupPlaceCoords(entry.loc);
-          if (pt) { entry.lat = pt.lat; entry.lng = pt.lng; }
-        }
+        const pickedCoords = pendingNightActCoords;
         pendingNightActCoords = null;
-        getDayData(selectedISO).night.push(entry);
         $("nightActTitle").value = "";
         $("nightActTime").value = "";
         $("nightActLoc").value = "";
         $("nightActNote").value = "";
         closeSuggestMenu();
+        if (pickedCoords && entry.loc) {
+          entry.lat = pickedCoords.lat;
+          entry.lng = pickedCoords.lng;
+        }
+        getDayData(selectedISO).night.push(entry);
         saveState();
         renderAll();
         $("nightActForm").classList.add("hidden");
         $("showNightActFormBtn").classList.remove("hidden");
         showToast("Night activity saved");
+        if (!pickedCoords && entry.loc) {
+          const pt = await lookupPlaceCoords(entry.loc);
+          if (pt) {
+            entry.lat = pt.lat;
+            entry.lng = pt.lng;
+            saveState();
+            if (activeView === "map") renderMapView();
+          }
+        }
       }
 
       let pendingHotelCoords = null;
@@ -5510,6 +5681,27 @@
       $("dayActForm").addEventListener("submit", (e) => { e.preventDefault(); submitDayAct(); });
       $("nightActForm").addEventListener("submit", (e) => { e.preventDefault(); submitNightAct(); });
       $("hotelForm").addEventListener("submit", (e) => { e.preventDefault(); submitHotel(); });
+
+      [
+        ["dayActForm", "showDayActFormBtn", () => $("dayActTitle").value.trim(), submitDayAct],
+        ["nightActForm", "showNightActFormBtn", () => $("nightActTitle").value.trim(), submitNightAct],
+        ["hotelForm", "showHotelFormBtn", () => buildHotelObj(), submitHotel]
+      ].forEach(([formId, btnId, hasContentFn, submitFn]) => {
+        const formEl = $(formId);
+        if (!formEl) return;
+        formEl.addEventListener("focusout", () => {
+          setTimeout(() => {
+            if (formEl.classList.contains("hidden")) return;
+            if (formEl.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
+            if (hasContentFn()) {
+              submitFn();
+            } else {
+              formEl.classList.add("hidden");
+              $(btnId)?.classList.remove("hidden");
+            }
+          }, 120);
+        });
+      });
 
       // Day / Night / Hotel form toggles
       $("showDayActFormBtn").addEventListener("click", () => {
