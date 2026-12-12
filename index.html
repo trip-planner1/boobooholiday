@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trip Planner — Calendar &amp; Itinerary</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BooBoo Holiday" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#5b8def" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -694,6 +700,39 @@
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .day-weather-badge {
+      font-size: 0.58rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      padding: 0 4px;
+      line-height: 1.45;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      cursor: default;
+    }
+
+    .itin-weather-badge {
+      font-size: 0.62rem;
+      font-weight: 550;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      padding: 1px 5px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-top: 3px;
+      white-space: nowrap;
+      cursor: default;
     }
 
     .cell-pills { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -1461,6 +1500,69 @@
       color: var(--text-muted);
     }
 
+    /* Phone ONLY in horizontal position: make trip stop details on map tab smaller */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .map-stops-pane {
+        width: 310px !important;
+        padding: 6px 8px !important;
+        gap: 6px !important;
+      }
+      .map-stop-item {
+        padding: 5px 8px !important;
+        gap: 2px !important;
+      }
+      .map-stop-top {
+        font-size: 0.74rem !important;
+        gap: 5px !important;
+      }
+      .map-stop-badge {
+        width: 16px !important;
+        height: 16px !important;
+        font-size: 0.62rem !important;
+      }
+      .map-stop-meta {
+        font-size: 0.66rem !important;
+        line-height: 1.25 !important;
+      }
+      .drive-leg-pill {
+        font-size: 0.64rem !important;
+        padding: 1px 5px !important;
+        margin: -1px 0 -1px 6px !important;
+      }
+      .drive-leg-pill button {
+        font-size: 0.60rem !important;
+        padding: 0 4px !important;
+      }
+    }
+
+    /* Phone ONLY in vertical mode: make top buttons and day pills bigger */
+    @media (orientation: portrait) and (max-width: 600px) {
+      .trips-switcher-btn {
+        padding: 6px 12px 6px 8px !important;
+        font-size: 0.95rem !important;
+        min-height: 34px !important;
+      }
+      .topbar .segmented button {
+        padding: 6px 12px !important;
+        font-size: 0.85rem !important;
+        min-height: 32px !important;
+      }
+      .toolbar-actions .btn {
+        padding: 6px 12px !important;
+        font-size: 0.82rem !important;
+        min-height: 32px !important;
+      }
+      #planFilterSeg button {
+        padding: 5px 12px !important;
+        font-size: 0.80rem !important;
+      }
+      .map-day-pill {
+        padding: 6px 12px !important;
+        font-size: 0.82rem !important;
+        min-height: 30px !important;
+      }
+    }
+
     @media print {
       .topbar .toolbar-actions, .trips-sidebar, .inspector, .btn { display: none !important; }
       .workspace { grid-template-columns: 1fr; }
@@ -1514,7 +1616,9 @@
           <div class="ctx-sep"></div>
           <button id="shareLinkBtn" class="ctx-item" role="menuitem">Share Link</button>
           <button id="exportBtn" class="ctx-item" role="menuitem">Export Excel (.csv)</button>
+          <button id="exportIcsBtn" class="ctx-item" role="menuitem">📅 Export to Calendar (.ics)</button>
           <button id="printBtn" class="ctx-item" role="menuitem">Print / PDF</button>
+          <button id="installAppBtn" class="ctx-item" role="menuitem">📱 Add to Home Screen</button>
           <div class="ctx-sep"></div>
           <button id="gmapsKeyBtn" class="ctx-item" role="menuitem">Google Maps API Key</button>
           <button id="themeBtn" class="ctx-item" role="menuitem">Toggle Dark Mode</button>
@@ -1669,14 +1773,18 @@
             <div class="section-title tag-day">&#9728;&#65039; Day Activity</div>
           </div>
           <div id="dayActList" class="activity-list"></div>
-          <form id="dayActForm" class="inline-form" autocomplete="off">
+          <button type="button" id="showDayActFormBtn" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:4px;">+ Add Day Activity</button>
+          <form id="dayActForm" class="inline-form hidden" autocomplete="off" style="margin-top:6px;">
             <input id="dayActTitle" class="input" type="text" autocomplete="off" placeholder="e.g., Museum visit, Hiking, City tour" required />
             <div class="form-row">
               <input id="dayActTime" class="input" type="time" aria-label="Day activity time" />
               <input id="dayActLoc" class="input" type="text" autocomplete="off" placeholder="Location" />
             </div>
             <input id="dayActNote" class="input" type="text" autocomplete="off" placeholder="Note" />
-            <button type="submit" class="btn btn-primary btn-sm">+ Add Day Activity</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Save Day Activity</button>
+              <button type="button" id="cancelDayActBtn" class="btn btn-sm">Cancel</button>
+            </div>
           </form>
         </div>
 
@@ -1685,14 +1793,18 @@
             <div class="section-title tag-night">&#127769; Night Activity</div>
           </div>
           <div id="nightActList" class="activity-list"></div>
-          <form id="nightActForm" class="inline-form" autocomplete="off">
+          <button type="button" id="showNightActFormBtn" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:4px;">+ Add Night Activity</button>
+          <form id="nightActForm" class="inline-form hidden" autocomplete="off" style="margin-top:6px;">
             <input id="nightActTitle" class="input" type="text" autocomplete="off" placeholder="e.g., Rooftop dinner, Jazz club, Night market" required />
             <div class="form-row">
               <input id="nightActTime" class="input" type="time" aria-label="Night activity time" />
               <input id="nightActLoc" class="input" type="text" autocomplete="off" placeholder="Location" />
             </div>
             <input id="nightActNote" class="input" type="text" autocomplete="off" placeholder="Note" />
-            <button type="submit" class="btn btn-primary btn-sm">+ Add Night Activity</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Save Night Activity</button>
+              <button type="button" id="cancelNightActBtn" class="btn btn-sm">Cancel</button>
+            </div>
           </form>
         </div>
 
@@ -1701,13 +1813,18 @@
             <div class="section-title tag-hotel">&#127976; Hotel</div>
           </div>
           <div id="hotelSavedList" class="activity-list"></div>
-          <form id="hotelForm" class="inline-form" autocomplete="off">
+          <button type="button" id="showHotelFormBtn" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:4px;">+ Add Hotel</button>
+          <form id="hotelForm" class="inline-form hidden" autocomplete="off" style="margin-top:6px;">
             <input id="hotelName" name="lodging_title" class="input" type="text" autocomplete="off" data-lpignore="true" placeholder="Hotel (e.g., Park Hyatt)" />
             <div class="form-row">
               <input id="hotelCheckIn" class="input" type="text" autocomplete="off" placeholder="Check-in (e.g., 3:00 PM)" />
               <input id="hotelLoc" class="input" type="text" autocomplete="off" placeholder="Location" />
             </div>
             <input id="hotelNotes" class="input" type="text" autocomplete="off" placeholder="Note" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Save Hotel</button>
+              <button type="button" id="cancelHotelBtn" class="btn btn-sm">Cancel</button>
+            </div>
           </form>
         </div>
       </div>
@@ -1763,6 +1880,41 @@
           <button type="submit" class="btn btn-primary btn-sm">Save Key</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen / Install App Modal -->
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 id="installModalTitle" style="display:flex;align-items:center;gap:8px;">
+          <img src="apple-touch-icon.png" width="28" height="28" style="border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,0.15);" alt="Icon" />
+          Install BooBoo Holiday
+        </h2>
+        <button id="closeInstallModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div style="font-size:0.84rem;line-height:1.55;color:var(--text);display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+          <strong style="color:var(--accent);display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            📱 iPhone / iPad (Safari)
+          </strong>
+          <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li>Tap the <strong>Share</strong> button <span style="font-size:1.05em;">[↑]</span> at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong> <span>[+]</span>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner. It opens full-screen like a real app!</li>
+          </ol>
+        </div>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+          <strong style="color:var(--accent);display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            💻 Mac / Computer
+          </strong>
+          <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;list-style-type:disc;">
+            <li><strong>Safari:</strong> Click <strong>File</strong> in the top menu bar &rarr; <strong>Add to Dock...</strong></li>
+            <li><strong>Chrome:</strong> Click the <strong>Install</strong> icon in the address bar.</li>
+          </ul>
+        </div>
+      </div>
+      <button id="okInstallModalBtn" class="btn btn-primary" style="width:100%;margin-top:2px;">Got It!</button>
     </div>
   </div>
 
@@ -2707,7 +2859,10 @@
               <div style="display:flex;align-items:center;gap:0;">
                 <span class="cal-day-num" style="${dayOfMonth === 1 ? "width:auto;padding:0 4px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>${dayEmoji}
               </div>
-              ${dayNum !== null ? `<span class="trip-day-badge">Day ${dayNum}</span>` : ""}
+              <div style="display:flex;align-items:center;gap:3px;">
+                <span class="weather-slot" data-weather-iso="${iso}"></span>
+                ${dayNum !== null ? `<span class="trip-day-badge">Day ${dayNum}</span>` : ""}
+              </div>
             </div>
             <div class="cell-pills">${pillsHTML}</div>
           `;
@@ -3039,6 +3194,7 @@
             ${emojiSpanHtml}
             <div class="itin-date-wk">${wkStr}</div>
             <div>${mdStr}</div>
+            <div class="weather-slot itin-weather-slot" data-weather-iso="${iso}"></div>
             ${dayNum !== null ? `<div class="itin-date-sub">Day ${dayNum}</div>` : ""}
           `;
           if (d.emoji) {
@@ -3432,7 +3588,9 @@
         const t = activeTrip();
         selDateTitleEl.textContent = formatReadableDate(selectedISO);
         const dayNum = tripDayNumber(selectedISO);
-        selDateSubEl.textContent = dayNum !== null ? `Trip Day ${dayNum}` : "Not in trip date range";
+        const wInfo = weatherData[selectedISO];
+        const wTxt = wInfo ? ` · ${wInfo.icon} ${wInfo.maxF}° / ${wInfo.minF}° (${wInfo.text})` : "";
+        selDateSubEl.textContent = (dayNum !== null ? `Trip Day ${dayNum}` : "Not in trip date range") + wTxt;
 
         const data = t.days[selectedISO] || { day: [], night: [], hotel: null };
 
@@ -3737,6 +3895,19 @@
         hotelCheckInEl.value = "";
         if ($("hotelLoc")) $("hotelLoc").value = "";
         hotelNotesEl.value = "";
+
+        // Keep input spaces collapsed by default to save space
+        $("dayActForm")?.classList.add("hidden");
+        $("showDayActFormBtn")?.classList.remove("hidden");
+        $("nightActForm")?.classList.add("hidden");
+        $("showNightActFormBtn")?.classList.remove("hidden");
+        if (h && (h.name || h.checkIn || h.loc || h.notes)) {
+          $("showHotelFormBtn")?.classList.add("hidden");
+          $("hotelForm")?.classList.add("hidden");
+        } else {
+          $("showHotelFormBtn")?.classList.remove("hidden");
+          $("hotelForm")?.classList.add("hidden");
+        }
       }
 
       function renderAll() {
@@ -3747,6 +3918,8 @@
         if (activeView === "map") renderMapView();
         if (activeView === "notes") renderNotesView();
         renderInspector();
+        renderWeatherBadges();
+        triggerWeatherFetch();
       }
 
       // Event Listeners
@@ -5058,7 +5231,8 @@
         closeSuggestMenu();
         saveState();
         renderAll();
-        $("dayActTitle").focus();
+        $("dayActForm").classList.add("hidden");
+        $("showDayActFormBtn").classList.remove("hidden");
         showToast("Day activity saved");
       }
 
@@ -5089,7 +5263,8 @@
         closeSuggestMenu();
         saveState();
         renderAll();
-        $("nightActTitle").focus();
+        $("nightActForm").classList.add("hidden");
+        $("showNightActFormBtn").classList.remove("hidden");
         showToast("Night activity saved");
       }
 
@@ -5176,6 +5351,40 @@
       $("dayActForm").addEventListener("submit", (e) => { e.preventDefault(); submitDayAct(); });
       $("nightActForm").addEventListener("submit", (e) => { e.preventDefault(); submitNightAct(); });
       $("hotelForm").addEventListener("submit", (e) => { e.preventDefault(); submitHotel(); });
+
+      // Day / Night / Hotel form toggles
+      $("showDayActFormBtn").addEventListener("click", () => {
+        $("showDayActFormBtn").classList.add("hidden");
+        $("dayActForm").classList.remove("hidden");
+        $("dayActTitle").focus();
+      });
+      $("cancelDayActBtn").addEventListener("click", () => {
+        $("dayActForm").classList.add("hidden");
+        $("showDayActFormBtn").classList.remove("hidden");
+      });
+
+      $("showNightActFormBtn").addEventListener("click", () => {
+        $("showNightActFormBtn").classList.add("hidden");
+        $("nightActForm").classList.remove("hidden");
+        $("nightActTitle").focus();
+      });
+      $("cancelNightActBtn").addEventListener("click", () => {
+        $("nightActForm").classList.add("hidden");
+        $("showNightActFormBtn").classList.remove("hidden");
+      });
+
+      $("showHotelFormBtn").addEventListener("click", () => {
+        $("showHotelFormBtn").classList.add("hidden");
+        $("hotelForm").classList.remove("hidden");
+        $("hotelName").focus();
+      });
+      $("cancelHotelBtn").addEventListener("click", () => {
+        $("hotelForm").classList.add("hidden");
+        const d = selectedISO ? activeTrip().days[selectedISO] : null;
+        if (!d || !d.hotel || !d.hotel.name) {
+          $("showHotelFormBtn").classList.remove("hidden");
+        }
+      });
 
       $("clearDayBtn").addEventListener("click", () => {
         if (!selectedISO) return;
@@ -5296,6 +5505,264 @@
         const shareUrl = `${base}#trip=${encodeHash(activeTrip())}`;
         copyText(shareUrl, "Share link copied to clipboard!");
       });
+
+      // --- Export to Apple / Google Calendar (.ics) ---
+      function exportIcs() {
+        const t = activeTrip();
+        const tripDates = getTripDates(t);
+        const extraDates = Object.keys(t.days || {}).filter((d) => !tripDates.includes(d)).sort();
+        const allDates = [...tripDates, ...extraDates];
+
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//BooBoo Holiday//Trip Planner//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          `X-WR-CALNAME:${(t.title || "Trip Plan").replace(/[:;\n]/g, " ")}`
+        ];
+
+        const escIcs = (str) => (str || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+
+        const nextDayCompact = (iso) => {
+          const d = parseISO(iso);
+          d.setDate(d.getDate() + 1);
+          return toISO(d).replace(/-/g, "");
+        };
+
+        allDates.forEach((iso) => {
+          const d = t.days[iso];
+          if (!d) return;
+          const dateCompact = iso.replace(/-/g, "");
+
+          const addVEvent = (title, timeStr, loc, note) => {
+            lines.push("BEGIN:VEVENT");
+            const uid = `booboo-${iso}-${Math.random().toString(36).substr(2, 9)}@holiday`;
+            lines.push(`UID:${uid}`);
+            lines.push(`SUMMARY:${escIcs(title)}`);
+            if (loc) lines.push(`LOCATION:${escIcs(loc)}`);
+            if (note) lines.push(`DESCRIPTION:${escIcs(note)}`);
+
+            if (timeStr && timeStr.includes(":")) {
+              const [hh, mm] = timeStr.split(":").map((x) => parseInt(x, 10));
+              const sH = String(hh).padStart(2, "0");
+              const sM = String(mm || 0).padStart(2, "0");
+              const eH = String((hh + 1) % 24).padStart(2, "0");
+              const eD = (hh + 1 >= 24) ? nextDayCompact(iso) : dateCompact;
+              lines.push(`DTSTART:${dateCompact}T${sH}${sM}00`);
+              lines.push(`DTEND:${eD}T${eH}${sM}00`);
+            } else {
+              lines.push(`DTSTART;VALUE=DATE:${dateCompact}`);
+              lines.push(`DTEND;VALUE=DATE:${nextDayCompact(iso)}`);
+            }
+            lines.push("END:VEVENT");
+          };
+
+          (d.day || []).filter(matchesPlanFilter).forEach((a) => {
+            addVEvent(`☀️ ${a.title}`, a.time, a.loc, a.note);
+          });
+          (d.night || []).filter(matchesPlanFilter).forEach((a) => {
+            addVEvent(`🌙 ${a.title}`, a.time, a.loc, a.note);
+          });
+          if (d.hotel && d.hotel.name && d.hotel.name.trim() !== "?") {
+            addVEvent(`🏨 ${d.hotel.name} (Check-in)`, d.hotel.checkIn, d.hotel.loc, d.hotel.notes);
+          }
+        });
+
+        lines.push("END:VCALENDAR");
+        const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${(t.title || "trip-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Calendar (.ics) downloaded — tap or open to import!");
+      }
+
+      $("exportIcsBtn").addEventListener("click", exportIcs);
+
+      // --- Install as App / Add to Home Screen Modal ---
+      $("installAppBtn").addEventListener("click", () => $("installModal").classList.remove("hidden"));
+      $("closeInstallModalBtn").addEventListener("click", () => $("installModal").classList.add("hidden"));
+      $("okInstallModalBtn").addEventListener("click", () => $("installModal").classList.add("hidden"));
+      $("installModal").addEventListener("click", (e) => {
+        if (e.target === $("installModal")) $("installModal").classList.add("hidden");
+      });
+
+      // --- Live Weather Forecast (Open-Meteo free API) ---
+      const weatherData = {};
+      const WMO_WEATHER = {
+        0: { icon: "☀️", text: "Clear" },
+        1: { icon: "🌤️", text: "Mostly Clear" },
+        2: { icon: "⛅", text: "Partly Cloudy" },
+        3: { icon: "☁️", text: "Overcast" },
+        45: { icon: "🌫️", text: "Fog" },
+        48: { icon: "🌫️", text: "Rime Fog" },
+        51: { icon: "🌦️", text: "Light Drizzle" },
+        53: { icon: "🌦️", text: "Drizzle" },
+        55: { icon: "🌧️", text: "Heavy Drizzle" },
+        61: { icon: "🌧️", text: "Slight Rain" },
+        63: { icon: "🌧️", text: "Rain" },
+        65: { icon: "🌧️", text: "Heavy Rain" },
+        71: { icon: "🌨️", text: "Slight Snow" },
+        73: { icon: "🌨️", text: "Snow" },
+        75: { icon: "🌨️", text: "Heavy Snow" },
+        80: { icon: "🌦️", text: "Rain Showers" },
+        81: { icon: "🌧️", text: "Heavy Showers" },
+        82: { icon: "⛈️", text: "Violent Showers" },
+        95: { icon: "⛈️", text: "Thunderstorm" },
+        96: { icon: "⛈️", text: "Thunderstorm w/ Hail" },
+        99: { icon: "⛈️", text: "Heavy Thunderstorm" }
+      };
+
+      function getCoordsForDay(iso) {
+        const t = activeTrip();
+        const d = t.days && t.days[iso];
+        if (d) {
+          if (d.hotel && typeof d.hotel.lat === "number" && typeof d.hotel.lng === "number") {
+            return { lat: d.hotel.lat, lng: d.hotel.lng };
+          }
+          for (const a of (d.day || [])) {
+            if (typeof a.lat === "number" && typeof a.lng === "number") return { lat: a.lat, lng: a.lng };
+          }
+          for (const a of (d.night || [])) {
+            if (typeof a.lat === "number" && typeof a.lng === "number") return { lat: a.lat, lng: a.lng };
+          }
+        }
+        // Fallback 1: any day in trip with coordinates
+        for (const k of Object.keys(t.days || {})) {
+          const dd = t.days[k];
+          if (dd && dd.hotel && typeof dd.hotel.lat === "number" && typeof dd.hotel.lng === "number") {
+            return { lat: dd.hotel.lat, lng: dd.hotel.lng };
+          }
+          for (const a of ((dd && dd.day) || [])) {
+            if (typeof a.lat === "number" && typeof a.lng === "number") return { lat: a.lat, lng: a.lng };
+          }
+        }
+        // Fallback 2: Home location
+        if (t.home && typeof t.home.lat === "number" && typeof t.home.lng === "number") {
+          return { lat: t.home.lat, lng: t.home.lng };
+        }
+        // Fallback 3: Bay Area default (37.49, -122.23)
+        return { lat: 37.4852, lng: -122.2364 };
+      }
+
+      let weatherFetchTimeout = null;
+      function triggerWeatherFetch() {
+        if (weatherFetchTimeout) clearTimeout(weatherFetchTimeout);
+        weatherFetchTimeout = setTimeout(refreshTripWeather, 250);
+      }
+
+      async function refreshTripWeather() {
+        const t = activeTrip();
+        const tripDates = getTripDates(t);
+        if (!tripDates.length) return;
+
+        const now = new Date();
+        const todayIso = toISO(now);
+        const maxForecastD = new Date(now);
+        maxForecastD.setDate(now.getDate() + 14);
+        const maxForecastIso = toISO(maxForecastD);
+
+        const groups = {};
+        tripDates.forEach((iso) => {
+          const coords = getCoordsForDay(iso);
+          if (coords) {
+            const key = `${coords.lat.toFixed(2)},${coords.lng.toFixed(2)}`;
+            if (!groups[key]) groups[key] = { lat: coords.lat, lng: coords.lng, dates: [] };
+            groups[key].dates.push(iso);
+          }
+        });
+
+        for (const key of Object.keys(groups)) {
+          const grp = groups[key];
+          const needed = grp.dates.filter((iso) => !weatherData[iso]);
+          if (!needed.length) continue;
+
+          const liveDates = needed.filter((iso) => iso >= todayIso && iso <= maxForecastIso);
+          const distantDates = needed.filter((iso) => iso > maxForecastIso || iso < todayIso);
+
+          // Live 16-day forecast from Open-Meteo
+          if (liveDates.length > 0) {
+            try {
+              const url = `https://api.open-meteo.com/v1/forecast?latitude=${grp.lat.toFixed(4)}&longitude=${grp.lng.toFixed(4)}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto&forecast_days=16`;
+              const res = await fetch(url);
+              if (res.ok) {
+                const data = await res.json();
+                if (data && data.daily && Array.isArray(data.daily.time)) {
+                  data.daily.time.forEach((tIso, idx) => {
+                    const code = data.daily.weather_code[idx];
+                    const maxF = Math.round(data.daily.temperature_2m_max[idx]);
+                    const minF = Math.round(data.daily.temperature_2m_min[idx]);
+                    const info = WMO_WEATHER[code] || { icon: "🌤️", text: "Fair" };
+                    weatherData[tIso] = { code, maxF, minF, icon: info.icon, text: info.text };
+                  });
+                }
+              }
+            } catch (err) {}
+          }
+
+          // Distant future / upcoming trips (>14 days away): fetch seasonal climate archive
+          if (distantDates.length > 0) {
+            try {
+              const sample = distantDates[0];
+              const pYear = parseInt(sample.substring(0, 4), 10);
+              const pastYear = pYear > 2024 ? pYear - 1 : 2024;
+              const startPast = `${pastYear}${distantDates[0].substring(4)}`;
+              const endPast = `${pastYear}${distantDates[distantDates.length - 1].substring(4)}`;
+              const arcUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${grp.lat.toFixed(4)}&longitude=${grp.lng.toFixed(4)}&start_date=${startPast}&end_date=${endPast}&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto`;
+              const res = await fetch(arcUrl);
+              if (res.ok) {
+                const data = await res.json();
+                if (data && data.daily && Array.isArray(data.daily.time)) {
+                  data.daily.time.forEach((pIso, idx) => {
+                    const targetIso = distantDates[idx] || `${pYear}${pIso.substring(4)}`;
+                    const code = data.daily.weather_code[idx] ?? 2;
+                    const maxF = Math.round(data.daily.temperature_2m_max[idx]);
+                    const minF = Math.round(data.daily.temperature_2m_min[idx]);
+                    const info = WMO_WEATHER[code] || { icon: "⛅", text: "Typical" };
+                    weatherData[targetIso] = { code, maxF, minF, icon: info.icon, text: `Typical: ${info.text}` };
+                  });
+                }
+              }
+            } catch (err) {}
+
+            // Immediate seasonal climate baseline guarantee
+            distantDates.forEach((iso) => {
+              if (!weatherData[iso]) {
+                const m = parseInt(iso.substring(5, 7), 10);
+                let maxF = 60, minF = 46, code = 2;
+                if (m === 12 || m === 1 || m === 2) { maxF = 58; minF = 45; code = 2; }
+                else if (m >= 3 && m <= 5) { maxF = 66; minF = 49; code = 1; }
+                else if (m >= 6 && m <= 8) { maxF = 76; minF = 54; code = 0; }
+                else { maxF = 68; minF = 50; code = 1; }
+                const info = WMO_WEATHER[code] || { icon: "⛅", text: "Typical" };
+                weatherData[iso] = { code, maxF, minF, icon: info.icon, text: `Typical: ${info.text}` };
+              }
+            });
+          }
+        }
+        renderWeatherBadges();
+      }
+
+      function renderWeatherBadges() {
+        document.querySelectorAll("[data-weather-iso]").forEach((el) => {
+          const iso = el.dataset.weatherIso;
+          const w = weatherData[iso];
+          if (w) {
+            const isItin = el.classList.contains("itin-weather-slot");
+            const cls = isItin ? "itin-weather-badge" : "day-weather-badge";
+            el.innerHTML = `<span class="${cls}" title="${esc(w.text)} · High ${w.maxF}°F / Low ${w.minF}°F">${w.icon} ${w.maxF}° / ${w.minF}°</span>`;
+            el.style.display = "inline-flex";
+          } else {
+            el.innerHTML = "";
+            el.style.display = "none";
+          }
+        });
+      }
 
       // Live Sync (Firebase RTDB)
       function applyRemoteSnapshot(remote) {
