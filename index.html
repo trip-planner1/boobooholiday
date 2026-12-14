@@ -2301,7 +2301,7 @@
 
       let viewYear = today.getFullYear();
       let viewMonth = today.getMonth();
-      let selectedISO = todayISO;
+      let selectedISO = null;
       let activeView = "calendar";
       let planFilter = "all"; // "all" | "A" | "B"
 
@@ -2641,18 +2641,17 @@
         })));
       });
 
-      function syncInputsToActiveTrip() {
+      function syncInputsToActiveTrip(preserveView = false) {
         const t = activeTrip();
-        tripTitleEl.value = t.title || "My Trip Plan";
-        tripStartEl.value = t.tripStart || "";
-        tripEndEl.value = t.tripEnd || "";
+        if (document.activeElement !== tripTitleEl) tripTitleEl.value = t.title || "My Trip Plan";
+        if (document.activeElement !== tripStartEl) tripStartEl.value = t.tripStart || "";
+        if (document.activeElement !== tripEndEl) tripEndEl.value = t.tripEnd || "";
         applyTripTheme(t);
         renderTripThemeControls();
-        if (t.tripStart) {
+        if (!preserveView && t.tripStart) {
           const d = parseISO(t.tripStart);
           viewYear = d.getFullYear();
           viewMonth = d.getMonth();
-          selectedISO = t.tripStart;
         }
       }
 
@@ -2850,6 +2849,8 @@
       }
 
       function isAnyInspectorFormOpen() {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return true;
         return !!(
           document.querySelector(".activity-edit-box") ||
           !$("dayActForm")?.classList.contains("hidden") ||
@@ -4351,6 +4352,7 @@
                 resolveLocAsync();
               };
               const commitAndClose = () => {
+                if (!editBox.isConnected) return;
                 setEditLock(null);
                 if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
                 const newTitle = titleInp.value.trim();
@@ -4370,21 +4372,21 @@
                 renderAll();
                 resolveLocAsync();
               };
+              editBox._commitAndClose = commitAndClose;
 
               [titleInp, timeInp, locInp, noteInp].forEach((inp) => {
                 inp.addEventListener("input", () => {
+                  const tVal = titleInp.value.trim();
+                  if (tVal) {
+                    item.title = tVal;
+                    item.time = timeInp.value;
+                    item.loc = locInp.value.trim();
+                    item.note = noteInp.value.trim();
+                  }
                   if (saveTimer) clearTimeout(saveTimer);
-                  saveTimer = setTimeout(autoSave, 250);
+                  saveTimer = setTimeout(autoSave, 400);
                 });
                 inp.addEventListener("change", autoSave);
-              });
-
-              editBox.addEventListener("focusout", () => {
-                setTimeout(() => {
-                  if (!editBox.isConnected) return;
-                  if (editBox.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
-                  commitAndClose();
-                }, 100);
               });
 
               editBox.addEventListener("submit", (ev) => {
@@ -4537,6 +4539,7 @@
               resolveHLocAsync();
             };
             const commitAndCloseH = () => {
+              if (!hEditBox.isConnected) return;
               setEditLock(null);
               if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
               const newName = hNameInp.value.trim();
@@ -4570,21 +4573,21 @@
               renderAll();
               resolveHLocAsync();
             };
+            hEditBox._commitAndClose = commitAndCloseH;
 
             [hNameInp, hCheckInInp, hLocInp, hNotesInp].forEach((inp) => {
               inp.addEventListener("input", () => {
+                const nVal = hNameInp.value.trim();
+                if (nVal) {
+                  h.name = nVal;
+                  h.checkIn = hCheckInInp.value.trim();
+                  h.loc = hLocInp.value.trim();
+                  h.notes = hNotesInp.value.trim();
+                }
                 if (hSaveTimer) clearTimeout(hSaveTimer);
-                hSaveTimer = setTimeout(autoSaveH, 250);
+                hSaveTimer = setTimeout(autoSaveH, 400);
               });
               inp.addEventListener("change", autoSaveH);
-            });
-
-            hEditBox.addEventListener("focusout", () => {
-              setTimeout(() => {
-                if (!hEditBox.isConnected) return;
-                if (hEditBox.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
-                commitAndCloseH();
-              }, 100);
             });
 
             hEditBox.addEventListener("submit", (ev) => {
@@ -6168,27 +6171,6 @@
       $("nightActForm").addEventListener("submit", (e) => { e.preventDefault(); submitNightAct(); });
       $("hotelForm").addEventListener("submit", (e) => { e.preventDefault(); submitHotel(); });
 
-      [
-        ["dayActForm", "showDayActFormBtn", () => $("dayActTitle").value.trim(), submitDayAct],
-        ["nightActForm", "showNightActFormBtn", () => $("nightActTitle").value.trim(), submitNightAct],
-        ["hotelForm", "showHotelFormBtn", () => buildHotelObj(), submitHotel]
-      ].forEach(([formId, btnId, hasContentFn, submitFn]) => {
-        const formEl = $(formId);
-        if (!formEl) return;
-        formEl.addEventListener("focusout", () => {
-          setTimeout(() => {
-            if (formEl.classList.contains("hidden")) return;
-            if (formEl.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
-            if (hasContentFn()) {
-              submitFn();
-            } else {
-              formEl.classList.add("hidden");
-              $(btnId)?.classList.remove("hidden");
-            }
-          }, 120);
-        });
-      });
-
       // Day / Night / Hotel form toggles
       $("showDayActFormBtn").addEventListener("click", () => {
         $("showDayActFormBtn").classList.add("hidden");
@@ -6719,12 +6701,19 @@
           if (!appState.trips.some((x) => x.id === appState.activeTripId)) {
             appState.activeTripId = remote.activeTripId || appState.trips[0].id;
           }
-          syncInputsToActiveTrip();
+          syncInputsToActiveTrip(true);
           currentSnapshot = takeSnapshot();
           const editorName = remote._editedBy || "Collaborator";
           recordEditHistory(currentSnapshot, "", editorName);
           saveState(true, true);
-          renderAll();
+          if (!isAnyInspectorFormOpen()) {
+            renderAll();
+          } else {
+            renderTripsSidebar();
+            renderStats();
+            renderCalendar();
+            if (activeView === "itinerary") renderItinerary();
+          }
           if (remote._editedBy) {
             const eCol = getUserColor(editorName);
             const dotEl = $("syncDot");
@@ -7038,19 +7027,6 @@
         hadEditBoxOpenOnMouseDown = false;
         if (!e.target || !e.target.isConnected) return;
 
-        // Immediately commit or collapse any open Add Day/Night/Hotel form when clicking outside it
-        if (!$("dayActForm")?.classList.contains("hidden") && !e.target.closest("#dayActForm, #showDayActFormBtn, .loc-suggest-menu")) {
-          if ($("dayActTitle").value.trim()) submitDayAct();
-          else { $("dayActForm").classList.add("hidden"); $("showDayActFormBtn").classList.remove("hidden"); }
-        }
-        if (!$("nightActForm")?.classList.contains("hidden") && !e.target.closest("#nightActForm, #showNightActFormBtn, .loc-suggest-menu")) {
-          if ($("nightActTitle").value.trim()) submitNightAct();
-          else { $("nightActForm").classList.add("hidden"); $("showNightActFormBtn").classList.remove("hidden"); }
-        }
-        if (!$("hotelForm")?.classList.contains("hidden") && !e.target.closest("#hotelForm, #showHotelFormBtn, .loc-suggest-menu")) {
-          if (buildHotelObj()) submitHotel();
-          else { $("hotelForm").classList.add("hidden"); const d = selectedISO ? activeTrip().days[selectedISO] : null; if (!d || !d.hotel || !d.hotel.name) $("showHotelFormBtn").classList.remove("hidden"); }
-        }
         if (e.target.closest(".topbar .segmented")) arrowFocusTarget = "views";
         else if (e.target.closest("#planFilterSeg")) arrowFocusTarget = "plans";
         else if (e.target.closest(".map-day-pill, .cal-cell, .itin-table tbody tr")) arrowFocusTarget = "days";
