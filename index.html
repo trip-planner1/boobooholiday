@@ -1651,7 +1651,21 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
+      transition: opacity 0.15s ease, border-color 0.15s ease;
     }
+    .todo-drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 2px 3px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+    .todo-drag-handle:active { cursor: grabbing; opacity: 1; }
     .todo-item input[type="checkbox"] {
       width: 16px;
       height: 16px;
@@ -5838,11 +5852,76 @@
         t.todos.forEach((todo, idx) => {
           const row = document.createElement("div");
           row.className = "todo-item" + (todo.done ? " done" : "");
+          row.draggable = true;
+          row.dataset.todoIdx = String(idx);
           row.innerHTML = `
+            <span class="todo-drag-handle" title="Drag to reorder" aria-label="Drag to reorder">&#8942;&#8942;</span>
             <input type="checkbox" ${todo.done ? "checked" : ""} aria-label="Toggle to-do" />
             <span class="todo-text" title="Click to edit">${esc(todo.text)}</span>
             <button type="button" class="icon-btn del" title="Delete" aria-label="Delete to-do">&times;</button>
           `;
+
+          const moveTodo = (fromIdx, toIdx) => {
+            if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= t.todos.length || toIdx >= t.todos.length) return;
+            const [moved] = t.todos.splice(fromIdx, 1);
+            t.todos.splice(toIdx, 0, moved);
+            saveState();
+            renderNotesView();
+          };
+
+          row.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/todo-reorder", String(idx));
+            e.dataTransfer.effectAllowed = "move";
+            row.style.opacity = "0.5";
+          });
+          row.addEventListener("dragend", () => { row.style.opacity = ""; });
+          row.addEventListener("dragover", (e) => {
+            if (!e.dataTransfer.types.includes("text/todo-reorder")) return;
+            e.preventDefault();
+            row.classList.add("drag-target-above");
+          });
+          row.addEventListener("dragleave", () => row.classList.remove("drag-target-above"));
+          row.addEventListener("drop", (e) => {
+            row.classList.remove("drag-target-above");
+            const raw = e.dataTransfer.getData("text/todo-reorder");
+            if (raw === "") return;
+            e.preventDefault();
+            e.stopPropagation();
+            moveTodo(Number(raw), idx);
+          });
+
+          // Touch / pointer drag support on the handle for phone
+          const handle = row.querySelector(".todo-drag-handle");
+          handle.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse") return;
+            e.preventDefault();
+            row.style.opacity = "0.55";
+            let targetIdx = idx;
+            const onMove = (ev) => {
+              const items = Array.from(listEl.querySelectorAll(".todo-item"));
+              items.forEach((el) => el.classList.remove("drag-target-above"));
+              for (const el of items) {
+                const r = el.getBoundingClientRect();
+                if (ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                  targetIdx = Number(el.dataset.todoIdx);
+                  if (targetIdx !== idx) el.classList.add("drag-target-above");
+                  break;
+                }
+              }
+            };
+            const onUp = () => {
+              row.style.opacity = "";
+              listEl.querySelectorAll(".todo-item").forEach((el) => el.classList.remove("drag-target-above"));
+              window.removeEventListener("pointermove", onMove);
+              window.removeEventListener("pointerup", onUp);
+              window.removeEventListener("pointercancel", onUp);
+              moveTodo(idx, targetIdx);
+            };
+            window.addEventListener("pointermove", onMove, { passive: true });
+            window.addEventListener("pointerup", onUp);
+            window.addEventListener("pointercancel", onUp);
+          });
+
           row.querySelector("input").addEventListener("change", (e) => {
             todo.done = e.target.checked;
             saveState();
@@ -5850,6 +5929,7 @@
           });
           row.querySelector(".todo-text").addEventListener("click", () => {
             const span = row.querySelector(".todo-text");
+            row.draggable = false;
             const inp = document.createElement("input");
             inp.type = "text";
             inp.className = "input";
