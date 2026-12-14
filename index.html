@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trip Planner — Calendar &amp; Itinerary</title>
+  <title>Spatz — Trip Planner</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="BooBoo Holiday" />
+  <meta name="apple-mobile-web-app-title" content="Spatz" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+  <link rel="shortcut icon" href="favicon.png" />
   <meta name="theme-color" content="#5b8def" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -226,7 +232,9 @@
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
+      width: max-content;
       min-width: 155px;
+      max-width: calc(100vw - 20px);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -236,6 +244,9 @@
       flex-direction: column;
       gap: 2px;
       z-index: 40;
+    }
+    .more-dropdown .ctx-item {
+      white-space: nowrap;
     }
 
     .trips-switcher-wrap { position: relative; }
@@ -375,46 +386,63 @@
       .trip-banner {
         flex-wrap: wrap;
         padding: 9px 10px;
-        gap: 7px;
+        gap: 7px 6px;
+        align-items: center;
       }
-      .trip-banner > div:first-child {
-        flex: 1 1 100% !important;
-        min-width: 0 !important;
-      }
+      .trip-banner > div:first-child,
       .trip-banner > div:last-child {
-        width: 100%;
-        flex-wrap: nowrap !important;
-        justify-content: space-between;
-        gap: 6px !important;
+        display: contents !important;
       }
+      .trip-emoji-btn { order: 1; flex-shrink: 0; }
       .trip-title-input {
-        font-size: 1.15rem !important;
+        order: 2;
+        flex: 1 1 80px !important;
         min-width: 0 !important;
+        font-size: 1.08rem !important;
       }
       .trip-dates-bar {
-        gap: 3px !important;
-        flex-shrink: 1;
+        order: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px !important;
+        flex-shrink: 0;
         min-width: 0;
+      }
+      .trip-dates-bar span {
+        display: none;
       }
       .trip-dates-bar input[type="date"] {
         font-size: 0.72rem;
-        padding: 2px 4px;
+        padding: 1.5px 4px;
         min-width: 0;
+        line-height: 1.2;
       }
+      .trip-banner-break {
+        display: block !important;
+        order: 4;
+        flex-basis: 100%;
+        height: 0;
+      }
+      #planFilterSeg { order: 5; }
       .trip-color-dots {
-        gap: 3px !important;
+        order: 6;
+        margin-left: auto;
+        gap: 4px !important;
         flex-shrink: 0;
       }
       .trip-color-dot {
-        width: 11px;
-        height: 11px;
+        width: 12px;
+        height: 12px;
       }
       .cal-month-title {
         font-size: 1.15rem;
       }
       .cal-header .btn-sm {
-        font-size: 0.85rem;
-        padding: 4px 8px;
+        font-size: 0.72rem !important;
+        padding: 3px 6px !important;
+        min-height: 22px !important;
+        line-height: 1.2;
       }
       .workspace.sidebar-hidden .trips-sidebar {
         display: none !important;
@@ -1326,6 +1354,11 @@
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
     }
+    @media (min-width: 901px) {
+      .map-toolbar {
+        row-gap: 16px;
+      }
+    }
     .map-day-pills {
       display: flex;
       flex-wrap: wrap;
@@ -1564,6 +1597,7 @@
     }
     @media (max-width: 900px) {
       .notes-grid { grid-template-columns: 1fr; }
+      .trip-notes-area { min-height: 140px; height: 150px; }
     }
     .notes-card {
       padding: 16px;
@@ -1702,6 +1736,139 @@
       }
     }
 
+    /* Phone: compact font sizes ONLY for Calendar & Itinerary tables */
+    @media (max-width: 900px) {
+      .cal-weekdays,
+      .cal-grid {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      .cal-weekdays > div {
+        font-size: 8.5px !important;
+        padding: 4px 1px !important;
+      }
+      .cal-cell {
+        min-height: 64px !important;
+        padding: 3px 2px !important;
+        gap: 2px !important;
+      }
+      .cal-cell-top {
+        font-size: 9px !important;
+        gap: 1px !important;
+        flex-wrap: nowrap !important;
+      }
+      .cal-day-num {
+        font-size: 9px !important;
+        width: auto !important;
+        height: auto !important;
+        white-space: nowrap !important;
+      }
+      .day-weather-badge,
+      .day-emoji-pill {
+        font-size: 9.5px !important;
+      }
+      .trip-day-badge {
+        display: none !important;
+      }
+      .pill {
+        font-size: 8.5px !important;
+        line-height: 1.2 !important;
+        padding: 1.5px 3px !important;
+        border-radius: 3px !important;
+      }
+      .pill-more {
+        font-size: 8px !important;
+      }
+
+      .itin-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        table-layout: fixed !important;
+      }
+      .itin-table th {
+        font-size: 8.5px !important;
+        padding: 4px 4px !important;
+      }
+      .itin-table td {
+        font-size: 9px !important;
+        padding: 4px 4px !important;
+      }
+      .itin-date-cell {
+        font-size: 9px !important;
+        padding-bottom: 14px !important;
+      }
+      .itin-date-wk {
+        font-size: 8px !important;
+      }
+      .itin-date-sub {
+        font-size: 8px !important;
+        left: 4px !important;
+        bottom: 3px !important;
+      }
+      .itin-weather-badge {
+        font-size: 9.5px !important;
+      }
+      .itin-pill {
+        font-size: 8.5px !important;
+        line-height: 1.25 !important;
+        padding: 2px 4px !important;
+        gap: 2px 4px !important;
+      }
+      .itin-drive-badge {
+        font-size: 7.5px !important;
+      }
+      .trip-notes-area {
+        min-height: 140px !important;
+        height: 150px !important;
+      }
+    }
+
+    [data-hide-emojis="1"] .day-emoji-pill {
+      display: none !important;
+    }
+    [data-hide-weather="1"] .weather-slot,
+    [data-hide-weather="1"] .day-weather-badge,
+    [data-hide-weather="1"] .itin-weather-badge {
+      display: none !important;
+    }
+    .decor-toggle-btn.is-off {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+    @media (max-width: 600px) {
+      .decor-btn-lbl { display: none; }
+    }
+
+    /* Live Collaborator Selection & Item Locking */
+    .remote-sel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.62rem;
+      font-weight: 650;
+      padding: 0 5px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+    .item-locked {
+      opacity: 0.72;
+      cursor: not-allowed !important;
+      position: relative;
+    }
+    .item-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 650;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+
     @media print {
       .topbar .toolbar-actions, .trips-sidebar, .inspector, .btn { display: none !important; }
       .workspace { grid-template-columns: 1fr; }
@@ -1744,23 +1911,25 @@
     </div>
 
     <div class="toolbar-actions">
+      <button id="toggleEmojisBtn" type="button" class="btn btn-sm decor-toggle-btn" title="Show or hide day emojis"><svg viewBox="0 0 20 20" width="14" height="14" style="vertical-align:-2px;display:inline-block;" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><circle cx="7.3" cy="8.2" r="1" fill="currentColor" stroke="none"/><circle cx="12.7" cy="8.2" r="1" fill="currentColor" stroke="none"/><path d="M6.8 12.1c.8 1.5 1.9 2.2 3.2 2.2s2.4-.7 3.2-2.2"/></svg><span class="decor-btn-lbl"> Emojis</span></button>
+      <button id="toggleWeatherBtn" type="button" class="btn btn-sm decor-toggle-btn" title="Show or hide weather icons">🌤️<span class="decor-btn-lbl"> Weather</span></button>
       <button id="toggleInspectorBtn" class="btn btn-sm" title="Show or hide Day Planner sidebar">&#9776; Day Edit</button>
       <div class="more-menu-wrap">
         <button id="moreMenuBtn" class="btn btn-sm" title="Live Sync, Share, Export, Print, Theme" aria-haspopup="true" aria-expanded="false">Menu</button>
         <div id="moreDropdown" class="more-dropdown hidden" role="menu">
+          <button id="userNameMenuBtn" class="ctx-item" role="menuitem">👤 Set Your Name</button>
           <button id="liveSyncBtn" class="ctx-item" role="menuitem" title="Connect to Firebase for real-time multi-user editing">
-            <span id="syncLabel">Live Sync</span>
+            <span>🔄 <span id="syncLabel">Live Sync</span></span>
             <span id="syncDot" class="sync-dot"></span>
           </button>
           <div class="ctx-sep"></div>
-          <button id="shareLinkBtn" class="ctx-item" role="menuitem">Share Link</button>
-          <button id="exportBtn" class="ctx-item" role="menuitem">Export Excel (.csv)</button>
+          <button id="shareLinkBtn" class="ctx-item" role="menuitem">🔗 Share Link</button>
+          <button id="exportBtn" class="ctx-item" role="menuitem">📊 Export Excel (.csv)</button>
           <button id="exportIcsBtn" class="ctx-item" role="menuitem">📅 Export to Calendar (.ics)</button>
-          <button id="printBtn" class="ctx-item" role="menuitem">Print / PDF</button>
           <button id="installAppBtn" class="ctx-item" role="menuitem">📱 Add to Home Screen</button>
           <div class="ctx-sep"></div>
-          <button id="gmapsKeyBtn" class="ctx-item" role="menuitem">Google Maps API Key</button>
-          <button id="themeBtn" class="ctx-item" role="menuitem">Toggle Dark Mode</button>
+          <button id="editHistoryBtn" class="ctx-item" role="menuitem">🕒 Edit History</button>
+          <button id="themeBtn" class="ctx-item" role="menuitem">🌚 Dark Mode</button>
         </div>
       </div>
     </div>
@@ -1774,6 +1943,7 @@
           <button id="tripEmojiBtn" type="button" class="trip-emoji-btn" title="Click to change trip icon">✈️</button>
           <input id="tripTitle" class="trip-title-input" style="font-size:1.12rem;font-weight:700;flex:1;min-width:140px;" type="text" value="My Trip Plan" aria-label="Trip name" />
         </div>
+        <div class="trip-banner-break" style="display:none;"></div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           <div class="segmented" id="planFilterSeg" role="group" aria-label="Plan filter" style="padding:2px;">
             <button type="button" data-plan="all" class="active" style="padding:3px 9px;font-size:0.78rem;">All</button>
@@ -1987,6 +2157,25 @@
         </div>
         <button type="button" id="disconnectSyncBtn" class="btn btn-sm btn-danger hidden">Disconnect Live Sync</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Edit History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h2 id="historyModalTitle">🕒 Edit History</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="clearHistoryBtn" type="button" class="btn btn-sm" style="font-size:0.74rem;">Clear</button>
+          <button id="closeHistoryModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <label style="font-size:0.78rem;font-weight:600;white-space:nowrap;" for="historyUserNameInput">Your Name:</label>
+        <input id="historyUserNameInput" class="input" type="text" placeholder="e.g., Maryam" style="flex:1;padding:4px 8px;font-size:0.8rem;" />
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Select any older version below to restore it. Your current version is saved automatically before restoring.</div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -2519,6 +2708,7 @@
         }
 
         document.documentElement.setAttribute("data-theme", appState.theme || "light");
+        if (typeof updateThemeBtnUI === "function") updateThemeBtnUI();
         const ws = document.querySelector(".workspace");
         ws.classList.add("sidebar-hidden");
         ws.classList.toggle("inspector-hidden", !!appState.inspectorHidden);
@@ -2533,6 +2723,176 @@
         $("syncLabel").textContent = label || "Live Sync";
       }
 
+      const USER_NAME_KEY = "trip_planner_username_v1";
+      const USER_COLORS = [
+        { dot: "#2563eb", bg: "rgba(37, 99, 235, 0.12)", border: "rgba(37, 99, 235, 0.35)", text: "#1d4ed8" },
+        { dot: "#059669", bg: "rgba(5, 150, 105, 0.12)", border: "rgba(5, 150, 105, 0.35)", text: "#047857" },
+        { dot: "#9333ea", bg: "rgba(147, 51, 234, 0.12)", border: "rgba(147, 51, 234, 0.35)", text: "#7e22ce" },
+        { dot: "#d97706", bg: "rgba(217, 119, 6, 0.12)", border: "rgba(217, 119, 6, 0.35)", text: "#b45309" },
+        { dot: "#e11d48", bg: "rgba(225, 29, 72, 0.12)", border: "rgba(225, 29, 72, 0.35)", text: "#be123c" },
+        { dot: "#0d9488", bg: "rgba(13, 148, 136, 0.12)", border: "rgba(13, 148, 136, 0.35)", text: "#0f766e" },
+        { dot: "#4f46e5", bg: "rgba(79, 70, 229, 0.12)", border: "rgba(79, 70, 229, 0.35)", text: "#4338ca" },
+        { dot: "#ea580c", bg: "rgba(234, 88, 12, 0.12)", border: "rgba(234, 88, 12, 0.35)", text: "#c2410c" }
+      ];
+      function getUserColor(name) {
+        const str = String(name || "User").trim().toLowerCase();
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        return USER_COLORS[Math.abs(h) % USER_COLORS.length];
+      }
+      function getUserName() {
+        try {
+          const v = (localStorage.getItem(USER_NAME_KEY) || "").trim();
+          if (v) return v;
+        } catch (e) {}
+        const ua = navigator.userAgent || "";
+        if (/iPhone/i.test(ua)) return "iPhone";
+        if (/iPad/i.test(ua)) return "iPad";
+        if (/Macintosh|Mac OS/i.test(ua)) return "Mac";
+        return "Guest";
+      }
+      function updateUserNameMenuUI() {
+        const btn = $("userNameMenuBtn");
+        if (!btn) return;
+        let saved = "";
+        try { saved = (localStorage.getItem(USER_NAME_KEY) || "").trim(); } catch (e) {}
+        const name = getUserName();
+        const col = getUserColor(name);
+        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span>👤</span><span>${saved ? esc(saved) : "Set Your Name"}</span><span style="width:8px;height:8px;border-radius:999px;background:${col.dot};display:inline-block;flex-shrink:0;"></span></span>`;
+      }
+
+      let activeEditLock = null;
+      let remotePresence = {};
+      let presenceSource = null;
+      let presencePushTimer = null;
+
+      function setEditLock(lockObj) {
+        activeEditLock = lockObj;
+        pushPresence(true);
+      }
+
+      function getRemoteLock(tripId, iso, type, idx = 0) {
+        const now = Date.now();
+        for (const cid of Object.keys(remotePresence)) {
+          if (cid === clientId) continue;
+          const p = remotePresence[cid];
+          if (!p || !p.editing || (now - (p.ts || 0)) > 20000) continue;
+          if (p.editing.tripId === tripId && p.editing.iso === iso && p.editing.type === type && (type === "hotel" || p.editing.idx === idx)) {
+            return { name: p.name || "Collaborator", color: getUserColor(p.name || "Collaborator") };
+          }
+        }
+        return null;
+      }
+
+      function getRemoteSelectedForDay(tripId, iso) {
+        const now = Date.now();
+        const matches = [];
+        for (const cid of Object.keys(remotePresence)) {
+          if (cid === clientId) continue;
+          const p = remotePresence[cid];
+          if (!p || !p.selected || (now - (p.ts || 0)) > 60000) continue;
+          if (p.selected.tripId === tripId && p.selected.iso === iso) {
+            matches.push({ name: p.name || "Collaborator", color: getUserColor(p.name || "Collaborator") });
+          }
+        }
+        return matches;
+      }
+
+      function pushPresence(immediate = false) {
+        if (!syncConfig.dbUrl || !syncConfig.roomId) return;
+        const send = () => {
+          const t = (typeof activeTrip === "function") ? activeTrip() : null;
+          const selPayload = selectedISO && t ? {
+            tripId: t.id,
+            iso: selectedISO,
+            type: selectedPill ? selectedPill.type : "dayCell",
+            idx: selectedPill ? selectedPill.idx : 0
+          } : null;
+          const url = `${syncConfig.dbUrl.replace(/\/+$/, "")}/trips/${encodeURIComponent(syncConfig.roomId)}/_presence/${encodeURIComponent(clientId)}.json`;
+          const payload = {
+            clientId,
+            name: getUserName(),
+            color: getUserColor(getUserName()).dot,
+            selected: selPayload,
+            editing: activeEditLock,
+            ts: Date.now()
+          };
+          fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        };
+        if (immediate) {
+          clearTimeout(presencePushTimer);
+          send();
+          return;
+        }
+        if (presencePushTimer) return;
+        presencePushTimer = setTimeout(() => {
+          presencePushTimer = null;
+          send();
+        }, 180);
+      }
+
+      function isAnyInspectorFormOpen() {
+        return !!(
+          document.querySelector(".activity-edit-box") ||
+          !$("dayActForm")?.classList.contains("hidden") ||
+          !$("nightActForm")?.classList.contains("hidden") ||
+          !$("hotelForm")?.classList.contains("hidden")
+        );
+      }
+
+      function handlePresencePath(path, data, isPatch = false) {
+        if (path === "/_presence") {
+          remotePresence = (data && typeof data === "object") ? data : {};
+        } else if (path.startsWith("/_presence/")) {
+          const cid = path.slice("/_presence/".length).split("/")[0];
+          if (cid) {
+            if (data === null) delete remotePresence[cid];
+            else if (typeof data === "object") {
+              remotePresence[cid] = isPatch && remotePresence[cid]
+                ? { ...remotePresence[cid], ...data }
+                : data;
+            }
+          }
+        }
+        if (!isAnyInspectorFormOpen()) {
+          renderCalendar();
+          if (activeView === "itinerary") renderItinerary();
+          renderInspector();
+        }
+      }
+
+      async function pollPresenceOnce() {
+        if (!syncConfig.dbUrl || !syncConfig.roomId) return;
+        try {
+          const url = `${syncConfig.dbUrl.replace(/\/+$/, "")}/trips/${encodeURIComponent(syncConfig.roomId)}/_presence.json`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          remotePresence = (data && typeof data === "object") ? data : {};
+          if (!isAnyInspectorFormOpen()) {
+            renderCalendar();
+            if (activeView === "itinerary") renderItinerary();
+            renderInspector();
+          }
+        } catch (e) {}
+      }
+
+      setInterval(() => {
+        if (syncConfig.dbUrl && syncConfig.roomId) {
+          pushPresence(true);
+          pollPresenceOnce();
+        }
+      }, 5000);
+      window.addEventListener("pagehide", () => {
+        if (!syncConfig.dbUrl || !syncConfig.roomId) return;
+        const url = `${syncConfig.dbUrl.replace(/\/+$/, "")}/trips/${encodeURIComponent(syncConfig.roomId)}/_presence/${encodeURIComponent(clientId)}.json`;
+        try { fetch(url, { method: "DELETE", keepalive: true }); } catch (e) {}
+      });
+
       function pushToRemote() {
         if (!syncConfig.dbUrl || !syncConfig.roomId) return;
         clearTimeout(pushTimer);
@@ -2543,10 +2903,11 @@
               trips: appState.trips,
               activeTripId: appState.activeTripId,
               _clientId: clientId,
+              _editedBy: getUserName(),
               _updatedAt: Date.now()
             };
             const res = await fetch(url, {
-              method: "PUT",
+              method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payload)
             });
@@ -2599,6 +2960,100 @@
         showToast("Redone");
       }
 
+      const EDIT_HISTORY_KEY = "trip_planner_edit_history_v1";
+      function loadEditHistory() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(EDIT_HISTORY_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function summarizeSnapshot(snapStr) {
+        try {
+          const s = JSON.parse(snapStr);
+          const tr = (s.trips || []).find((x) => x.id === s.activeTripId) || (s.trips || [])[0];
+          if (!tr) return "Empty trip";
+          let actCount = 0;
+          const days = tr.days || {};
+          Object.keys(days).forEach((iso) => {
+            actCount += (days[iso].day || []).length + (days[iso].night || []).length + (days[iso].hotel && days[iso].hotel.name ? 1 : 0);
+          });
+          return `${tr.title || "Untitled"} · ${actCount} item${actCount === 1 ? "" : "s"}`;
+        } catch (e) { return "Saved version"; }
+      }
+      function recordEditHistory(snapStr, label = "", author = null) {
+        if (!snapStr) return;
+        const list = loadEditHistory();
+        const now = Date.now();
+        const who = author || getUserName();
+        if (list.length > 0 && list[0].snapshot === snapStr) return;
+        const summary = summarizeSnapshot(snapStr);
+        if (list.length > 0 && (now - list[0].ts) < 15000 && !label && !list[0].pinnedLabel && list[0].author === who) {
+          list[0].ts = now;
+          list[0].snapshot = snapStr;
+          list[0].summary = summary;
+        } else {
+          list.unshift({ id: now + "_" + Math.random().toString(36).slice(2, 6), ts: now, author: who, summary, pinnedLabel: label, snapshot: snapStr });
+        }
+        while (list.length > 40) list.pop();
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            localStorage.setItem(EDIT_HISTORY_KEY, JSON.stringify(list));
+            break;
+          } catch (e) {
+            if (list.length > 1) list.pop();
+            else break;
+          }
+        }
+      }
+      function formatHistoryTime(ts) {
+        const d = new Date(ts);
+        const now = new Date();
+        const sameDay = d.toDateString() === now.toDateString();
+        const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        if (sameDay) return `Today, ${timeStr}`;
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + `, ${timeStr}`;
+      }
+      function renderHistoryModal() {
+        const listEl = $("historyList");
+        if (!listEl) return;
+        const list = loadEditHistory();
+        listEl.innerHTML = "";
+        if (!list.length) {
+          listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.84rem;">No saved versions yet. Edits are recorded automatically as you plan.</div>`;
+          return;
+        }
+        list.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);";
+          const isCurrent = entry.snapshot === currentSnapshot;
+          const badge = isCurrent ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:var(--trip-badge-bg);color:var(--trip-accent);border:1px solid var(--trip-badge-border);font-weight:600;margin-left:6px;">Current</span>` : "";
+          const uCol = entry.author ? getUserColor(entry.author) : null;
+          const authorHtml = entry.author ? `<span style="font-size:0.68rem;padding:1px 7px;border-radius:999px;background:${uCol.bg};color:${uCol.text};border:1px solid ${uCol.border};font-weight:600;margin-left:6px;display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:999px;background:${uCol.dot};display:inline-block;"></span>${esc(entry.author)}</span>` : "";
+          const labelHtml = entry.pinnedLabel ? `<span style="font-size:0.7rem;color:var(--text-muted);margin-left:6px;">(${esc(entry.pinnedLabel)})</span>` : "";
+          row.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:0.82rem;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;">${esc(formatHistoryTime(entry.ts))}${authorHtml}${badge}${labelHtml}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(entry.summary || "Saved version")}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${isCurrent ? "" : "btn-primary"}" ${isCurrent ? "disabled" : ""} style="flex-shrink:0;">${isCurrent ? "Active" : "Restore"}</button>
+          `;
+          if (!isCurrent) {
+            row.querySelector("button").addEventListener("click", () => {
+              if (currentSnapshot) {
+                recordEditHistory(currentSnapshot, "Before restore");
+                undoStack.push(currentSnapshot);
+                if (undoStack.length > 50) undoStack.shift();
+              }
+              applySnapshot(entry.snapshot);
+              recordEditHistory(entry.snapshot, `Restored ${formatHistoryTime(entry.ts)}`);
+              $("historyModal").classList.add("hidden");
+              showToast(`Restored version from ${formatHistoryTime(entry.ts)}`);
+            });
+          }
+          listEl.appendChild(row);
+        });
+      }
+
       function saveState(skipRemote = false, skipHistory = false) {
         if (!skipHistory) {
           const nextSnap = takeSnapshot();
@@ -2608,6 +3063,7 @@
             redoStack.length = 0;
           }
           currentSnapshot = nextSnap;
+          recordEditHistory(nextSnap);
           updateUndoRedoBtns();
         }
         try {
@@ -2981,18 +3437,27 @@
 
           const dayEmoji = data && data.emoji ? `<span class="day-emoji-pill" draggable="true" data-iso="${iso}" data-type="emoji" data-idx="0" title="Click to select, drag to move, or right-click">${formatEmojiHtml(data.emoji)}</span>` : "";
 
+          const remoteSels = getRemoteSelectedForDay(t.id, iso);
+          const remoteSelHtml = remoteSels.length
+            ? `<div style="display:flex;flex-wrap:wrap;gap:2px;margin-top:2px;">${remoteSels.map((rs) => `<span class="remote-sel-badge" style="background:${rs.color.dot};" title="${esc(rs.name)} selected this day">${esc(rs.name)}</span>`).join("")}</div>`
+            : "";
+          if (remoteSels.length && iso !== selectedISO) {
+            cell.style.boxShadow = `inset 0 0 0 2px ${remoteSels[0].color.dot}`;
+          }
+
           cell.innerHTML = `
             <div class="cal-cell-top">
               <div style="display:flex;align-items:center;gap:2px;min-width:0;">
                 <span class="cal-day-num" style="white-space:nowrap;${dayOfMonth === 1 ? "width:auto;padding:0 2px 0 0;border-radius:999px;" : ""}">${monthShort}${dayOfMonth}</span>
-                ${dayEmoji}
+                <span class="weather-slot" data-weather-iso="${iso}"></span>
               </div>
               <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
-                <span class="weather-slot" data-weather-iso="${iso}"></span>
+                ${dayEmoji}
                 ${dayNum !== null ? `<span class="trip-day-badge">Day ${dayNum}</span>` : ""}
               </div>
             </div>
             <div class="cell-pills">${pillsHTML}</div>
+            ${remoteSelHtml}
           `;
 
           cell.addEventListener("mouseenter", () => { hoveredIso = iso; });
@@ -3780,15 +4245,34 @@
                 if (p.type !== type) showToast(`Moved to ${type === "night" ? "Night" : "Day"}`);
               } catch (err) {}
             });
+            // Check if another collaborator is currently editing this item
+            const lockInfo = getRemoteLock(t.id, selectedISO, type, idx);
+            if (lockInfo) {
+              row.classList.add("item-locked");
+              row.style.borderColor = lockInfo.color.dot;
+              row.style.background = lockInfo.color.bg;
+              row.draggable = false;
+              const nameEl = row.querySelector(".activity-name");
+              if (nameEl) {
+                nameEl.insertAdjacentHTML("beforeend", `<span class="item-lock-badge" style="background:${lockInfo.color.bg};color:${lockInfo.color.text};border:1px solid ${lockInfo.color.border};">🔒 ${esc(lockInfo.name)}</span>`);
+              }
+            }
+
             // Click anywhere on activity card to open entire edit window
             row.querySelector(".activity-main").addEventListener("click", () => {
+              const curLock = getRemoteLock(t.id, selectedISO, type, idx);
+              if (curLock) {
+                showToast(`${curLock.name} is currently editing this item`);
+                return;
+              }
+              setEditLock({ tripId: t.id, iso: selectedISO, type, idx });
               row.draggable = false;
               const editBox = document.createElement("form");
               editBox.className = "inline-form activity-edit-box";
               editBox.autocomplete = "off";
               editBox.style.cssText = "padding:9px;background:var(--surface);border:1.5px solid var(--trip-accent);border-radius:var(--radius-sm);margin:2px 0;";
               editBox.innerHTML = `
-                <input class="input edit-title" type="text" autocomplete="off" placeholder="Activity title" value="${esc(item.title)}" required style="font-weight:600;" />
+                <input class="input edit-title" type="text" autocomplete="off" placeholder="Activity title" value="${esc(item.title)}" style="font-weight:600;" />
                 <div class="form-row">
                   <input class="input edit-time" type="time" value="${item.time || ""}" aria-label="Activity time" />
                   <input class="input edit-loc" type="text" autocomplete="off" placeholder="Location" value="${esc(item.loc || "")}" />
@@ -3853,7 +4337,20 @@
                 resolveLocAsync();
               };
               const commitAndClose = () => {
+                setEditLock(null);
                 if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+                const newTitle = titleInp.value.trim();
+                if (!newTitle) {
+                  const d = getDayData(selectedISO);
+                  if (d && Array.isArray(d[type])) {
+                    d[type].splice(idx, 1);
+                    cleanupDayIfEmpty(selectedISO);
+                    saveState();
+                  }
+                  closeSuggestMenu();
+                  renderAll();
+                  return;
+                }
                 saveSyncOnly();
                 closeSuggestMenu();
                 renderAll();
@@ -3876,12 +4373,17 @@
                 }, 100);
               });
 
+              editBox.addEventListener("submit", (ev) => {
+                ev.preventDefault();
+                commitAndClose();
+              });
               editBox.addEventListener("keydown", (ev) => {
                 if (ev.key === "Enter") {
                   ev.preventDefault();
                   commitAndClose();
                 } else if (ev.key === "Escape") {
                   ev.preventDefault();
+                  setEditLock(null);
                   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
                   closeSuggestMenu();
                   renderAll();
@@ -3889,6 +4391,11 @@
               });
             });
             row.querySelector(".del").addEventListener("click", () => {
+              const curLock = getRemoteLock(t.id, selectedISO, type, idx);
+              if (curLock) {
+                showToast(`${curLock.name} is currently editing this item`);
+                return;
+              }
               const d = getDayData(selectedISO);
               d[type].splice(idx, 1);
               cleanupDayIfEmpty(selectedISO);
@@ -3926,14 +4433,32 @@
             <button class="icon-btn del" title="Remove hotel" aria-label="Remove hotel">&times;</button>
           `;
 
+          // Check if another collaborator is currently editing this hotel
+          const hLockInfo = getRemoteLock(t.id, selectedISO, "hotel", 0);
+          if (hLockInfo) {
+            hRow.classList.add("item-locked");
+            hRow.style.borderColor = hLockInfo.color.dot;
+            hRow.style.background = hLockInfo.color.bg;
+            const hNameEl = hRow.querySelector(".activity-name");
+            if (hNameEl) {
+              hNameEl.insertAdjacentHTML("beforeend", `<span class="item-lock-badge" style="background:${hLockInfo.color.bg};color:${hLockInfo.color.text};border:1px solid ${hLockInfo.color.border};">🔒 ${esc(hLockInfo.name)}</span>`);
+            }
+          }
+
           // Click anywhere on hotel card to open entire edit window
           hRow.querySelector(".activity-main").addEventListener("click", () => {
+            const curHLock = getRemoteLock(t.id, selectedISO, "hotel", 0);
+            if (curHLock) {
+              showToast(`${curHLock.name} is currently editing this hotel`);
+              return;
+            }
+            setEditLock({ tripId: t.id, iso: selectedISO, type: "hotel", idx: 0 });
             const hEditBox = document.createElement("form");
             hEditBox.className = "inline-form activity-edit-box";
             hEditBox.autocomplete = "off";
             hEditBox.style.cssText = "padding:9px;background:var(--surface);border:1.5px solid var(--trip-accent);border-radius:var(--radius-sm);margin:2px 0;";
             hEditBox.innerHTML = `
-              <input class="input edit-h-name" type="text" autocomplete="off" placeholder="Hotel name" value="${esc(h.name || "")}" required style="font-weight:600;" />
+              <input class="input edit-h-name" type="text" autocomplete="off" placeholder="Hotel name" value="${esc(h.name || "")}" style="font-weight:600;" />
               <div class="form-row">
                 <input class="input edit-h-checkin" type="text" autocomplete="off" placeholder="Check-in (e.g., 3:00 PM)" value="${esc(h.checkIn || "")}" />
                 <input class="input edit-h-loc" type="text" autocomplete="off" placeholder="Location" value="${esc(h.loc || "")}" />
@@ -3998,8 +4523,35 @@
               resolveHLocAsync();
             };
             const commitAndCloseH = () => {
+              setEditLock(null);
               if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
-              saveHSyncOnly();
+              const newName = hNameInp.value.trim();
+              const newCheckIn = hCheckInInp.value.trim();
+              const newLoc = hLocInp.value.trim();
+              const newNotes = hNotesInp.value.trim();
+              if (!newName && !newCheckIn && !newLoc && !newNotes) {
+                const d = activeTrip().days[selectedISO];
+                if (d) {
+                  d.hotel = null;
+                  cleanupDayIfEmpty(selectedISO);
+                  saveState();
+                }
+                closeSuggestMenu();
+                renderAll();
+                return;
+              }
+              h.name = newName;
+              h.checkIn = newCheckIn;
+              h.loc = newLoc;
+              h.notes = newNotes;
+              if (pendingHLocCoords && h.loc) {
+                h.lat = pendingHLocCoords.lat;
+                h.lng = pendingHLocCoords.lng;
+              } else if (!h.loc) {
+                delete h.lat;
+                delete h.lng;
+              }
+              saveState();
               closeSuggestMenu();
               renderAll();
               resolveHLocAsync();
@@ -4021,12 +4573,17 @@
               }, 100);
             });
 
+            hEditBox.addEventListener("submit", (ev) => {
+              ev.preventDefault();
+              commitAndCloseH();
+            });
             hEditBox.addEventListener("keydown", (ev) => {
               if (ev.key === "Enter") {
                 ev.preventDefault();
                 commitAndCloseH();
               } else if (ev.key === "Escape") {
                 ev.preventDefault();
+                setEditLock(null);
                 if (hSaveTimer) { clearTimeout(hSaveTimer); hSaveTimer = null; }
                 closeSuggestMenu();
                 renderAll();
@@ -4034,6 +4591,11 @@
             });
           });
           hRow.querySelector(".del").addEventListener("click", () => {
+            const curHLock = getRemoteLock(t.id, selectedISO, "hotel", 0);
+            if (curHLock) {
+              showToast(`${curHLock.name} is currently editing this hotel`);
+              return;
+            }
             const d = activeTrip().days[selectedISO];
             if (d) {
               d.hotel = null;
@@ -4075,6 +4637,7 @@
         renderInspector();
         renderWeatherBadges();
         triggerWeatherFetch();
+        if (typeof pushPresence === "function") pushPresence(false);
       }
 
       // Event Listeners
@@ -4373,7 +4936,7 @@
         return gmapsSdkPromise;
       }
 
-      $("gmapsKeyBtn").addEventListener("click", () => {
+      $("gmapsKeyBtn")?.addEventListener("click", () => {
         const k = getGmapsKey();
         $("gmapsKeyInput").value = k;
         $("clearGmapsKeyBtn").classList.toggle("hidden", !k);
@@ -5374,25 +5937,32 @@
           loc: $("dayActLoc").value.trim(),
           note: $("dayActNote").value.trim()
         };
-        if (pendingDayActCoords && entry.loc) {
-          entry.lat = pendingDayActCoords.lat;
-          entry.lng = pendingDayActCoords.lng;
-        } else if (entry.loc) {
-          const pt = await lookupPlaceCoords(entry.loc);
-          if (pt) { entry.lat = pt.lat; entry.lng = pt.lng; }
-        }
+        const pickedCoords = pendingDayActCoords;
         pendingDayActCoords = null;
-        getDayData(selectedISO).day.push(entry);
         $("dayActTitle").value = "";
         $("dayActTime").value = "";
         $("dayActLoc").value = "";
         $("dayActNote").value = "";
         closeSuggestMenu();
+        if (pickedCoords && entry.loc) {
+          entry.lat = pickedCoords.lat;
+          entry.lng = pickedCoords.lng;
+        }
+        getDayData(selectedISO).day.push(entry);
         saveState();
         renderAll();
         $("dayActForm").classList.add("hidden");
         $("showDayActFormBtn").classList.remove("hidden");
         showToast("Day activity saved");
+        if (!pickedCoords && entry.loc) {
+          const pt = await lookupPlaceCoords(entry.loc);
+          if (pt) {
+            entry.lat = pt.lat;
+            entry.lng = pt.lng;
+            saveState();
+            if (activeView === "map") renderMapView();
+          }
+        }
       }
 
       async function submitNightAct() {
@@ -5406,25 +5976,32 @@
           loc: $("nightActLoc").value.trim(),
           note: $("nightActNote").value.trim()
         };
-        if (pendingNightActCoords && entry.loc) {
-          entry.lat = pendingNightActCoords.lat;
-          entry.lng = pendingNightActCoords.lng;
-        } else if (entry.loc) {
-          const pt = await lookupPlaceCoords(entry.loc);
-          if (pt) { entry.lat = pt.lat; entry.lng = pt.lng; }
-        }
+        const pickedCoords = pendingNightActCoords;
         pendingNightActCoords = null;
-        getDayData(selectedISO).night.push(entry);
         $("nightActTitle").value = "";
         $("nightActTime").value = "";
         $("nightActLoc").value = "";
         $("nightActNote").value = "";
         closeSuggestMenu();
+        if (pickedCoords && entry.loc) {
+          entry.lat = pickedCoords.lat;
+          entry.lng = pickedCoords.lng;
+        }
+        getDayData(selectedISO).night.push(entry);
         saveState();
         renderAll();
         $("nightActForm").classList.add("hidden");
         $("showNightActFormBtn").classList.remove("hidden");
         showToast("Night activity saved");
+        if (!pickedCoords && entry.loc) {
+          const pt = await lookupPlaceCoords(entry.loc);
+          if (pt) {
+            entry.lat = pt.lat;
+            entry.lng = pt.lng;
+            saveState();
+            if (activeView === "map") renderMapView();
+          }
+        }
       }
 
       let pendingHotelCoords = null;
@@ -5511,6 +6088,27 @@
       $("nightActForm").addEventListener("submit", (e) => { e.preventDefault(); submitNightAct(); });
       $("hotelForm").addEventListener("submit", (e) => { e.preventDefault(); submitHotel(); });
 
+      [
+        ["dayActForm", "showDayActFormBtn", () => $("dayActTitle").value.trim(), submitDayAct],
+        ["nightActForm", "showNightActFormBtn", () => $("nightActTitle").value.trim(), submitNightAct],
+        ["hotelForm", "showHotelFormBtn", () => buildHotelObj(), submitHotel]
+      ].forEach(([formId, btnId, hasContentFn, submitFn]) => {
+        const formEl = $(formId);
+        if (!formEl) return;
+        formEl.addEventListener("focusout", () => {
+          setTimeout(() => {
+            if (formEl.classList.contains("hidden")) return;
+            if (formEl.contains(document.activeElement) || document.querySelector(".loc-suggest-menu:hover")) return;
+            if (hasContentFn()) {
+              submitFn();
+            } else {
+              formEl.classList.add("hidden");
+              $(btnId)?.classList.remove("hidden");
+            }
+          }, 120);
+        });
+      });
+
       // Day / Night / Hotel form toggles
       $("showDayActFormBtn").addEventListener("click", () => {
         $("showDayActFormBtn").classList.add("hidden");
@@ -5553,10 +6151,47 @@
         showToast("Day cleared");
       });
 
+      function updateThemeBtnUI() {
+        const btn = $("themeBtn");
+        if (!btn) return;
+        const isDark = (appState.theme === "dark");
+        btn.textContent = isDark ? "🌝 Light Mode" : "🌚 Dark Mode";
+      }
+      updateThemeBtnUI();
       $("themeBtn").addEventListener("click", () => {
         appState.theme = appState.theme === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", appState.theme);
+        updateThemeBtnUI();
         saveState(true);
+      });
+
+      const HIDE_EMOJIS_KEY = "trip_planner_hide_emojis_v1";
+      const HIDE_WEATHER_KEY = "trip_planner_hide_weather_v1";
+      function applyEmojiVisibility(hidden) {
+        if (hidden) document.documentElement.setAttribute("data-hide-emojis", "1");
+        else document.documentElement.removeAttribute("data-hide-emojis");
+        $("toggleEmojisBtn")?.classList.toggle("is-off", hidden);
+      }
+      function applyWeatherVisibility(hidden) {
+        if (hidden) document.documentElement.setAttribute("data-hide-weather", "1");
+        else document.documentElement.removeAttribute("data-hide-weather");
+        $("toggleWeatherBtn")?.classList.toggle("is-off", hidden);
+      }
+      try {
+        applyEmojiVisibility(localStorage.getItem(HIDE_EMOJIS_KEY) === "1");
+        applyWeatherVisibility(localStorage.getItem(HIDE_WEATHER_KEY) === "1");
+      } catch (e) {}
+      $("toggleEmojisBtn").addEventListener("click", () => {
+        const nextHidden = document.documentElement.getAttribute("data-hide-emojis") !== "1";
+        try { localStorage.setItem(HIDE_EMOJIS_KEY, nextHidden ? "1" : "0"); } catch (e) {}
+        applyEmojiVisibility(nextHidden);
+        renderAll();
+      });
+      $("toggleWeatherBtn").addEventListener("click", () => {
+        const nextHidden = document.documentElement.getAttribute("data-hide-weather") !== "1";
+        try { localStorage.setItem(HIDE_WEATHER_KEY, nextHidden ? "1" : "0"); } catch (e) {}
+        applyWeatherVisibility(nextHidden);
+        renderAll();
       });
 
       const toggleSidebarBtn = $("toggleSidebarBtn");
@@ -5604,7 +6239,7 @@
         moreMenuBtn.setAttribute("aria-expanded", "false");
       });
 
-      $("printBtn").addEventListener("click", () => window.print());
+      $("printBtn")?.addEventListener("click", () => window.print());
 
       function csvCell(val) {
         const s = String(val ?? "");
@@ -6006,13 +6641,23 @@
           }
           syncInputsToActiveTrip();
           currentSnapshot = takeSnapshot();
+          const editorName = remote._editedBy || "Collaborator";
+          recordEditHistory(currentSnapshot, "", editorName);
           saveState(true, true);
           renderAll();
+          if (remote._editedBy) {
+            const eCol = getUserColor(editorName);
+            const dotEl = $("syncDot");
+            if (dotEl) dotEl.style.background = eCol.dot;
+            setSyncStatus("live", `${editorName} edited`);
+          }
         }
       }
 
       function disconnectLiveSync(silent = false) {
         if (syncSource) { syncSource.close(); syncSource = null; }
+        if (presenceSource) { presenceSource.close(); presenceSource = null; }
+        remotePresence = {};
         syncConfig = { dbUrl: "", roomId: "" };
         localStorage.removeItem(SYNC_KEY);
         setSyncStatus("", "Live Sync");
@@ -6036,19 +6681,41 @@
         const sseUrl = `${cleanUrl}/trips/${encodeURIComponent(cleanRoom)}.json`;
         try {
           syncSource = new EventSource(sseUrl);
-          syncSource.addEventListener("open", () => setSyncStatus("live", "Live"));
-          syncSource.addEventListener("put", (e) => {
+          const handleSyncEvent = (e) => {
             try {
               const msg = JSON.parse(e.data);
               setSyncStatus("live", "Live");
-              if (msg && msg.path === "/") {
-                if (msg.data) applyRemoteSnapshot(msg.data);
-                else if (pushInitial) pushToRemote();
+              if (!msg) return;
+              if (msg.path === "/") {
+                if (msg.data) {
+                  if (msg.data._presence && typeof msg.data._presence === "object") {
+                    remotePresence = msg.data._presence;
+                    if (!isAnyInspectorFormOpen()) {
+                      renderCalendar();
+                      if (activeView === "itinerary") renderItinerary();
+                      renderInspector();
+                    }
+                  }
+                  if (Array.isArray(msg.data.trips)) {
+                    applyRemoteSnapshot(msg.data);
+                  }
+                } else if (pushInitial) {
+                  pushToRemote();
+                }
+              } else if (msg.path && msg.path.startsWith("/_presence")) {
+                handlePresencePath(msg.path, msg.data, e.type === "patch");
               }
             } catch (err) {
               console.warn("SSE parse error:", err);
             }
+          };
+          syncSource.addEventListener("open", () => {
+            setSyncStatus("live", "Live");
+            pushPresence(true);
+            pollPresenceOnce();
           });
+          syncSource.addEventListener("put", handleSyncEvent);
+          syncSource.addEventListener("patch", handleSyncEvent);
           syncSource.addEventListener("error", () => setSyncStatus("err", "Sync Error"));
         } catch (err) {
           setSyncStatus("err", "Sync Error");
@@ -6058,6 +6725,48 @@
       $("liveSyncBtn").addEventListener("click", () => $("syncModal").classList.remove("hidden"));
       $("closeSyncModalBtn").addEventListener("click", () => $("syncModal").classList.add("hidden"));
       $("syncModal").addEventListener("click", (e) => { if (e.target === $("syncModal")) $("syncModal").classList.add("hidden"); });
+
+      updateUserNameMenuUI();
+      $("userNameMenuBtn").addEventListener("click", () => {
+        $("moreDropdown").classList.add("hidden");
+        let cur = "";
+        try { cur = (localStorage.getItem(USER_NAME_KEY) || "").trim(); } catch (e) {}
+        const next = prompt("Enter your display name (for Edit History & Live Sync):", cur);
+        if (next === null) return;
+        const clean = next.trim();
+        try {
+          if (clean) localStorage.setItem(USER_NAME_KEY, clean);
+          else localStorage.removeItem(USER_NAME_KEY);
+        } catch (e) {}
+        updateUserNameMenuUI();
+        showToast(clean ? `Signed in as ${clean}` : "Cleared display name");
+      });
+
+      $("editHistoryBtn").addEventListener("click", () => {
+        $("moreDropdown").classList.add("hidden");
+        const nameInp = $("historyUserNameInput");
+        if (nameInp) {
+          try { nameInp.value = localStorage.getItem(USER_NAME_KEY) || ""; } catch (e) {}
+        }
+        renderHistoryModal();
+        $("historyModal").classList.remove("hidden");
+      });
+      $("historyUserNameInput").addEventListener("input", () => {
+        const clean = $("historyUserNameInput").value.trim();
+        try {
+          if (clean) localStorage.setItem(USER_NAME_KEY, clean);
+          else localStorage.removeItem(USER_NAME_KEY);
+        } catch (e) {}
+        updateUserNameMenuUI();
+      });
+      $("closeHistoryModalBtn").addEventListener("click", () => $("historyModal").classList.add("hidden"));
+      $("historyModal").addEventListener("click", (e) => { if (e.target === $("historyModal")) $("historyModal").classList.add("hidden"); });
+      $("clearHistoryBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(EDIT_HISTORY_KEY); } catch (e) {}
+        if (currentSnapshot) recordEditHistory(currentSnapshot, "Current");
+        renderHistoryModal();
+        showToast("History cleared");
+      });
 
       $("syncForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -6230,17 +6939,38 @@
       initColumnResizers();
 
       let hadEditBoxOpenOnMouseDown = false;
+      const checkAnyOpenForm = (target) => {
+        if (document.querySelector(".activity-edit-box") && !target.closest(".activity-edit-box, .loc-suggest-menu")) return true;
+        if (!$("dayActForm")?.classList.contains("hidden") && !target.closest("#dayActForm, #showDayActFormBtn, .loc-suggest-menu")) return true;
+        if (!$("nightActForm")?.classList.contains("hidden") && !target.closest("#nightActForm, #showNightActFormBtn, .loc-suggest-menu")) return true;
+        if (!$("hotelForm")?.classList.contains("hidden") && !target.closest("#hotelForm, #showHotelFormBtn, .loc-suggest-menu")) return true;
+        return false;
+      };
       document.addEventListener("mousedown", (e) => {
-        hadEditBoxOpenOnMouseDown = !!(
-          document.querySelector(".activity-edit-box") &&
-          !e.target.closest(".activity-edit-box, .loc-suggest-menu")
-        );
+        hadEditBoxOpenOnMouseDown = checkAnyOpenForm(e.target);
       });
+      document.addEventListener("touchstart", (e) => {
+        if (e.target) hadEditBoxOpenOnMouseDown = checkAnyOpenForm(e.target);
+      }, { passive: true });
 
       document.addEventListener("click", (e) => {
-        const wasEditingActivity = hadEditBoxOpenOnMouseDown;
+        const wasEditingActivity = hadEditBoxOpenOnMouseDown || checkAnyOpenForm(e.target);
         hadEditBoxOpenOnMouseDown = false;
         if (!e.target || !e.target.isConnected) return;
+
+        // Immediately commit or collapse any open Add Day/Night/Hotel form when clicking outside it
+        if (!$("dayActForm")?.classList.contains("hidden") && !e.target.closest("#dayActForm, #showDayActFormBtn, .loc-suggest-menu")) {
+          if ($("dayActTitle").value.trim()) submitDayAct();
+          else { $("dayActForm").classList.add("hidden"); $("showDayActFormBtn").classList.remove("hidden"); }
+        }
+        if (!$("nightActForm")?.classList.contains("hidden") && !e.target.closest("#nightActForm, #showNightActFormBtn, .loc-suggest-menu")) {
+          if ($("nightActTitle").value.trim()) submitNightAct();
+          else { $("nightActForm").classList.add("hidden"); $("showNightActFormBtn").classList.remove("hidden"); }
+        }
+        if (!$("hotelForm")?.classList.contains("hidden") && !e.target.closest("#hotelForm, #showHotelFormBtn, .loc-suggest-menu")) {
+          if (buildHotelObj()) submitHotel();
+          else { $("hotelForm").classList.add("hidden"); const d = selectedISO ? activeTrip().days[selectedISO] : null; if (!d || !d.hotel || !d.hotel.name) $("showHotelFormBtn").classList.remove("hidden"); }
+        }
         if (e.target.closest(".topbar .segmented")) arrowFocusTarget = "views";
         else if (e.target.closest("#planFilterSeg")) arrowFocusTarget = "plans";
         else if (e.target.closest(".map-day-pill, .cal-cell, .itin-table tbody tr")) arrowFocusTarget = "days";
